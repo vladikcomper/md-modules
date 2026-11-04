@@ -86,7 +86,7 @@ class CheckMatch(Command):
 		return (True, output) if success else (False, cast(str, diff_message))
 
 
-Test = NamedTuple('Test', description=str, pipeline='tuple[Command, ...]')
+Test = NamedTuple('Test', [('description',str), ('pipeline','tuple[Command, ...]')])
 
 
 def unarchiveDirectory(path: str, *, skipIfExists=True):

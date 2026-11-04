@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 import argparse
 from dataclasses import dataclass
-from typing import Dict, NamedTuple, Union, List, Tuple
+from typing import Dict, NamedTuple, List, Tuple
 
 
-InjectData = NamedTuple('InjectData', size=int, expression=str, inline=bool)
-SyntaxOptions = NamedTuple('SyntaxOptions', hexPrefix=str)
+InjectData = NamedTuple('InjectData', [('size',int), ('expression',str), ('inline',bool)])
+SyntaxOptions = NamedTuple('SyntaxOptions', [('hexPrefix',str)])
 
 
 @dataclass
@@ -50,7 +50,7 @@ def getSymbolTable(symbolTablePath: str) -> Dict[str, int]:
 	symbolTable: Dict[str, int] = dict()
 
 	with open(symbolTablePath, 'r') as f:
-		for line in f.readlines():
+		for line in f:
 			if len(line.strip()) == 0:
 				continue
 
@@ -94,7 +94,7 @@ def getInjectData(injectMapPath: str, symbolTable: Dict[str, int]) -> Dict[int, 
 
 
 	with open(injectMapPath, 'r') as f:
-		for line in f.readlines():
+		for line in f:
 			if len(line.strip()) == 0:
 				continue
 
@@ -117,11 +117,11 @@ def getInjectData(injectMapPath: str, symbolTable: Dict[str, int]) -> Dict[int, 
 	return injectData
 
 
-def tokenizeBlob(blob: bytes, symbolTable: Dict[str, int], injectionData: Dict[int, InjectData], unit_size) -> List[Union[DataToken, CustomLine]]:
+def tokenizeBlob(blob: bytes, symbolTable: Dict[str, int], injectionData: Dict[int, InjectData], unit_size) -> List[DataToken | CustomLine]:
 
-	tokens: List[Union[DataToken, CustomLine]] = []
+	tokens: List[DataToken | CustomLine] = []
 
-	def tokenizeDataRange(start_offset, end_offset, unit_size) -> List[Union[DataToken, CustomLine]]:
+	def tokenizeDataRange(start_offset, end_offset, unit_size) -> List[DataToken | CustomLine]:
 		tokens = []
 
 		range_size = end_offset - start_offset
@@ -166,7 +166,7 @@ def tokenizeBlob(blob: bytes, symbolTable: Dict[str, int], injectionData: Dict[i
 	return tokens
 
 
-def render(path: str, tokens: List[Union[DataToken, CustomLine]], units_per_line: int, syntaxOptions: SyntaxOptions):
+def render(path: str, tokens: List[DataToken | CustomLine], units_per_line: int, syntaxOptions: SyntaxOptions):
 	with open(path, 'w') as f:
 		line_opened = False
 		line_num_units = 0
@@ -222,7 +222,7 @@ def main():
 	parser.add_argument('-x', '--altHexPrefix',
 		action='store_true',
 		default=False,
-		help='Enables alternative hex prefix ("0x" instead of "$")'
+		help="Enables alternative hex prefix ('0x' instead of '$')"
 	)
 
 	args = parser.parse_args()
@@ -233,7 +233,9 @@ def main():
 
 	with open(args.blob, 'rb') as f:
 		unit_size = decodeSize(args.unitSize)
-		units_per_line = int(args.unitsPerLine)
+		units_per_line = args.unitsPerLine
+
+		assert(type(units_per_line) == int)
 
 		# Read BLOB into memory and trim it ...
 		blob = f.read()
