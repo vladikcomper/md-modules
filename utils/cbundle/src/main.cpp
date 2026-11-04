@@ -91,11 +91,12 @@ int main (int argc, const char ** argv) {
 	{
 		/* Decode parameters acording to list defined by "ParametersList" variable */
 		try {
-			ArgvParser::parse(argv+2, argc-2, {
-				{ "-debug",	ArgvParser::FlagArg	{ &optDebug }				},
-				{ "-cwd",	ArgvParser::Arg		{ &currentPathOverride }	},
-				{ "-out",	ArgvParser::Arg		{ &outputFileName }			},
-				{ "-def",	ArgvParser::MultiArg{ &predefinedSymbols }		}
+			using namespace ArgvParser;
+			parse(argv+2, argc-2, {
+				{ "-debug",	Switch{ &optDebug } },
+				{ "-cwd",	Arg{ &currentPathOverride }	},
+				{ "-out",	Arg{ &outputFileName } },
+				{ "-def",	MultiArg{ &predefinedSymbols } }
 			});
 		}
 		catch (const std::exception& err) {
