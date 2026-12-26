@@ -36,7 +36,7 @@
 	- Slightly improved error reporting when parsing macro definitions;
 
 * `as_lst_exp` input format (deprecated):
-	- Similarly to a breaking change in `asm68k_lst` parser, this parser no longer ignores out of order symbols by default and may parse RAM symbols correctly. Due to AS quirk of dumping Z80 and M68K symbols in the same table, this now allows Z80 symbols to slip in, but that's the expected behavior matching `as_lst` parser, which avoids in in most disassemblies by filtering out symbols starting with `z` (per disassembly conventions). You may still force old behavior with new `/strictSymbolOrder+` option.
+	- Similarly to a breaking change in `asm68k_lst` parser, this parser no longer ignores out of order symbols by default and may parse RAM symbols correctly. Due to AS quirk of dumping Z80 and M68K symbols in the same table, this now allows Z80 symbols to slip in, but that's the expected behavior matching `as_lst` parser, which avoids it in most disassemblies by filtering out symbols starting with `z` (per disassembly conventions). You may still force old behavior with new `/strictSymbolOrder+` option.
 
 * `txt` input format:
 	- Changed default format string (see `/fmt` option) from `%s %X` to `%1023s %X` to avoid buffer overflows if symbol string happens to be extremely long.
@@ -44,7 +44,7 @@
 * `deb2` output format:
 	- Reject symbol tables with offsets larger than 24 bits instead of silently truncating them, because it's a sign of misconfiguration and may result in broken outputs.
 
-* `deb1` output format:
+* `deb1` output format (deprecated):
 	- Fixed a minor oversight where symbols outside of supported offset range (0..3FFFFF) still participated in character frequency statistics, making compression less efficient.
 
 * ConvSym now refuses to run if `-ref` option is passed without `-a` or `-org`, because it doesn't work outside of "append mode" forced by these flags.

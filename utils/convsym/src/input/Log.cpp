@@ -59,7 +59,7 @@ struct Input__Log : public InputWrapper {
 			uint32_t offset = 0;
 			if ( options.useDecimal ) {
 				while ( IS_NUMERIC(*ptr) ) {
-					offset = offset *10 + *ptr-'0';    
+					offset = offset * 10 + *ptr-'0';    
 					ptr++;
 				}
 			}
