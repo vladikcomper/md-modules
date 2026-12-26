@@ -233,9 +233,6 @@ def main():
 
 	with open(args.blob, 'rb') as f:
 		unit_size = decodeSize(args.unitSize)
-		units_per_line = args.unitsPerLine
-
-		assert(type(units_per_line) == int)
 
 		# Read BLOB into memory and trim it ...
 		blob = f.read()
@@ -245,7 +242,7 @@ def main():
 		# Start rendering blob ...
 		tokens = tokenizeBlob(blob, symbolTable, injectionData, unit_size)
 
-		render(args.outfile, tokens, units_per_line, syntaxOptions)
+		render(args.outfile, tokens, args.unitsPerLine, syntaxOptions)
 
 
 if __name__ == '__main__':
