@@ -70,37 +70,37 @@ _assert:	macro	src, cond, dest, consoleprogram
 
 		switch lowstring("cond")
 		case "eq"
-			beq	.skip
+			beq.w	.skip
 		case "ne"
-			bne	.skip
+			bne.w	.skip
 		case "cs"
-			bcs	.skip
+			bcs.w	.skip
 		case "cc"
-			bcc	.skip
+			bcc.w	.skip
 		case "pl"
-			bpl	.skip
+			bpl.w	.skip
 		case "mi"
-			bmi	.skip
+			bmi.w	.skip
 		case "hi"
-			bhi	.skip
+			bhi.w	.skip
 		case "hs"
-			bhs	.skip
+			bhs.w	.skip
 		case "ls"
-			bls	.skip
+			bls.w	.skip
 		case "lo"
-			blo	.skip
+			blo.w	.skip
 		case "gt"
-			bgt	.skip
+			bgt.w	.skip
 		case "ge"
-			bge	.skip
+			bge.w	.skip
 		case "le"
-			ble	.skip
+			ble.w	.skip
 		case "lt"
-			blt	.skip
+			blt.w	.skip
 		case "vs"
-			bvs	.skip
+			bvs.w	.skip
 		case "vc"
-			bvc	.skip
+			bvc.w	.skip
 		elsecase
 			!error "Unknown condition cond"
 		endcase
@@ -130,7 +130,11 @@ RaiseError:	macro	string, consoleprogram, opts
 	pea		*(pc)
 	move.w	sr, -(sp)
 	__FSTRING_GenerateArgumentsCode string
-	jsr		MDDBG__ErrorHandler
+#ifndef MD-SHELL
+	jsr		(MDDBG__ErrorHandler).l
+#else
+	jsr		(MDDBG__ErrorHandler).w
+#endif
 	__FSTRING_GenerateDecodedString string, 0 ; 0 = no automatic newline
 	if ("consoleprogram"<>"")			; if console program offset is specified ...
 		.__align_flag:	set	((((*)&1)!1)*_eh_align_offset)
@@ -142,7 +146,11 @@ RaiseError:	macro	string, consoleprogram, opts
 		!align	2													; ... to tell Error handler to skip this byte, so it'll jump to ...
 		if DEBUGGER__EXTENSIONS__ENABLE
 			jsr		consoleprogram										; ... an aligned "jsr" instruction that calls console program itself
-			jmp		MDDBG__ErrorHandler_PagesController
+#ifndef MD-SHELL
+			jmp		(MDDBG__ErrorHandler_PagesController).l
+#else
+			jmp		(MDDBG__ErrorHandler_PagesController).w
+#endif
 		else
 			jmp		consoleprogram										; ... an aligned "jmp" instruction that calls console program itself
 		endif
@@ -155,7 +163,11 @@ RaiseError:	macro	string, consoleprogram, opts
 				dc.b	_eh_return|.__align_flag							; add flag "_eh_align_offset" if the next byte is at odd offset ...
 			endif
 			!align	2													; ... to tell Error handler to skip this byte, so it'll jump to ...
-			jmp		MDDBG__ErrorHandler_PagesController
+#ifndef MD-SHELL
+			jmp		(MDDBG__ErrorHandler_PagesController).l
+#else
+			jmp		(MDDBG__ErrorHandler_PagesController).w
+#endif
 		else
 			dc.b	opts+0						; otherwise, just specify \opts for error handler, +0 will generate dc.b 0 ...
 			!align	2							; ... in case \opts argument is empty or skipped
@@ -213,7 +225,11 @@ _Console:	macro	argument1, argument2
 			movem.l	a0-a2/d7, -(sp)
 			lea		4*4(sp), a2
 			lea		.__data(pc), a1
-			jsr		MDDBG__Console_Write_Formatted
+#ifndef MD-SHELL
+			jsr		(MDDBG__Console_Write_Formatted).l
+#else
+			jsr		(MDDBG__Console_Write_Formatted).w
+#endif
 			movem.l	(sp)+, a0-a2/d7
 			if (.__sp>8)
 				lea		.__sp(sp), sp
@@ -225,7 +241,11 @@ _Console:	macro	argument1, argument2
 		else
 			move.l	a0, -(sp)
 			lea		.__data(pc), a0
-			jsr		MDDBG__Console_Write
+#ifndef MD-SHELL
+			jsr		(MDDBG__Console_Write).l
+#else
+			jsr		(MDDBG__Console_Write).w
+#endif
 			move.l	(sp)+, a0
 		endif
 
@@ -243,7 +263,11 @@ _Console:	macro	argument1, argument2
 			movem.l	a0-a2/d7, -(sp)
 			lea		4*4(sp), a2
 			lea		.__data(pc), a1
-			jsr		MDDBG__Console_Write_Formatted
+#ifndef MD-SHELL
+			jsr		(MDDBG__Console_Write_Formatted).l
+#else
+			jsr		(MDDBG__Console_Write_Formatted).w
+#endif
 			movem.l	(sp)+, a0-a2/d7
 			if (.__sp>8)
 				lea		.__sp(sp), sp
@@ -254,7 +278,11 @@ _Console:	macro	argument1, argument2
 		else
 			move.l	a0, -(sp)
 			lea		.__data(pc), a0
-			jsr		MDDBG__Console_Write
+#ifndef MD-SHELL
+			jsr		(MDDBG__Console_Write).l
+#else
+			jsr		(MDDBG__Console_Write).w
+#endif
 			move.l	(sp)+, a0
 		endif
 		bra.w	.__leave
@@ -265,16 +293,28 @@ _Console:	macro	argument1, argument2
 
 #ifndef MD-SHELL
 	case "run"
-		jsr		MDDBG__ErrorHandler_ConsoleOnly
+#ifndef MD-SHELL
+		jsr		(MDDBG__ErrorHandler_ConsoleOnly).l
+#else
+		jsr		(MDDBG__ErrorHandler_ConsoleOnly).w
+#endif
 		jsr		argument1
 		bra.s	*
 
 #endif
 	case "clear"
-		jsr		MDDBG__ErrorHandler_ClearConsole
+#ifndef MD-SHELL
+		jsr		(MDDBG__ErrorHandler_ClearConsole).l
+#else
+		jsr		(MDDBG__ErrorHandler_ClearConsole).w
+#endif
 
 	case "pause"
-		jsr		MDDBG__ErrorHandler_PauseConsole
+#ifndef MD-SHELL
+		jsr		(MDDBG__ErrorHandler_PauseConsole).l
+#else
+		jsr		(MDDBG__ErrorHandler_PauseConsole).w
+#endif
 
 	case "sleep"
 		move.w	d0, -(sp)
@@ -283,7 +323,11 @@ _Console:	macro	argument1, argument2
 		subq.w	#1, d0
 		bcs.s	.__sleep_done
 		.__sleep_loop:
-			jsr		MDDBG__VSync
+#ifndef MD-SHELL
+			jsr		(MDDBG__VSync).l
+#else
+			jsr		(MDDBG__VSync).w
+#endif
 			dbf		d0, .__sleep_loop
 
 	.__sleep_done:
@@ -294,12 +338,20 @@ _Console:	macro	argument1, argument2
 		movem.l	d0-d1, -(sp)
 		move.w	argument2, -(sp)
 		move.w	argument1, -(sp)
-		jsr		MDDBG__Console_SetPosAsXY_Stack
+#ifndef MD-SHELL
+		jsr		(MDDBG__Console_SetPosAsXY_Stack).l
+#else
+		jsr		(MDDBG__Console_SetPosAsXY_Stack).w
+#endif
 		addq.w	#4, sp
 		movem.l	(sp)+, d0-d1
 
 	case "breakline"
-		jsr		MDDBG__Console_StartNewLine
+#ifndef MD-SHELL
+		jsr		(MDDBG__Console_StartNewLine).l
+#else
+		jsr		(MDDBG__Console_StartNewLine).w
+#endif
 
 	elsecase
 		!error	"ATTRIBUTE isn't a member of Console"
@@ -350,7 +402,11 @@ _KDebug	macro	argument1
 			movem.l	a0-a2/d7, -(sp)
 			lea		4*4(sp), a2
 			lea		.__data(pc), a1
-			jsr		MDDBG__KDebug_Write_Formatted
+#ifndef MD-SHELL
+			jsr		(MDDBG__KDebug_Write_Formatted).l
+#else
+			jsr		(MDDBG__KDebug_Write_Formatted).w
+#endif
 			movem.l	(sp)+, a0-a2/d7
 			if (.__sp>8)
 				lea		.__sp(sp), sp
@@ -362,7 +418,11 @@ _KDebug	macro	argument1
 		else
 			move.l	a0, -(sp)
 			lea		.__data(pc), a0
-			jsr		MDDBG__KDebug_Write
+#ifndef MD-SHELL
+			jsr		(MDDBG__KDebug_Write).l
+#else
+			jsr		(MDDBG__KDebug_Write).w
+#endif
 			move.l	(sp)+, a0
 		endif
 
@@ -380,7 +440,11 @@ _KDebug	macro	argument1
 			movem.l	a0-a2/d7, -(sp)
 			lea		4*4(sp), a2
 			lea		.__data(pc), a1
-			jsr		MDDBG__KDebug_WriteLine_Formatted
+#ifndef MD-SHELL
+			jsr		(MDDBG__KDebug_WriteLine_Formatted).l
+#else
+			jsr		(MDDBG__KDebug_WriteLine_Formatted).w
+#endif
 			movem.l	(sp)+, a0-a2/d7
 			if (.__sp>8)
 				lea		.__sp(sp), sp
@@ -392,7 +456,11 @@ _KDebug	macro	argument1
 		else
 			move.l	a0, -(sp)
 			lea		.__data(pc), a0
-			jsr		MDDBG__KDebug_WriteLine
+#ifndef MD-SHELL
+			jsr		(MDDBG__KDebug_WriteLine).l
+#else
+			jsr		(MDDBG__KDebug_WriteLine).w
+#endif
 			move.l	(sp)+, a0
 		endif
 
@@ -426,14 +494,22 @@ _KDebug	macro	argument1
 ; ---------------------------------------------------------------
 __ErrorMessage:	macro string, opts
 		__FSTRING_GenerateArgumentsCode string
-		jsr		MDDBG__ErrorHandler
+#ifndef MD-SHELL
+		jsr		(MDDBG__ErrorHandler).l
+#else
+		jsr		(MDDBG__ErrorHandler).w
+#endif
 		__FSTRING_GenerateDecodedString string, 0 ; 0 = no automatic newline
 
 		if DEBUGGER__EXTENSIONS__ENABLE
 		.__align_flag: set (((*)&1)!1)*_eh_align_offset
 			dc.b	(opts)+_eh_return|.__align_flag	; add flag "_eh_align_offset" if the next byte is at odd offset ...
 			!align	2												; ... to tell Error handler to skip this byte, so it'll jump to ...
-			jmp		MDDBG__ErrorHandler_PagesController	; ... extensions controller
+#ifndef MD-SHELL
+			jmp		(MDDBG__ErrorHandler_PagesController).l	; ... extensions controller
+#else
+			jmp		(MDDBG__ErrorHandler_PagesController).w	; ... extensions controller
+#endif
 		else
 			dc.b	(opts)+0
 			!align	2
