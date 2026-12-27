@@ -332,6 +332,6 @@ StubMain:
 
 ; -----------------------------------------------------------------------------
 @Str_Stub:
-	dc.b	_pal1, _newl, _setx, 1, _setw, 38, "\MDSHELL_VERSION", _newl, 0
+	dc.b	_pal1, _endl, _setx, 1, _setw, 38, "\MDSHELL_VERSION", _endl, 0
 	even
 	endif

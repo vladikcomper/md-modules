@@ -30,7 +30,7 @@ KDebug: macro
 	if strcmp("\0","write")|strcmp("\0","writeline")|strcmp("\0","Write")|strcmp("\0","WriteLine")
 		move.w	sr, -(sp)
 
-		__FSTRING_GenerateArgumentsCode \1
+		FSTRING_GenerateArgumentsCode \1
 
 		; If we have any arguments in string, use formatted string function ...
 		if (__sp>0)
@@ -56,7 +56,7 @@ KDebug: macro
 		move.w	(sp)+, sr
 		bra.w	@instr_end\@
 	@str\@:
-		__FSTRING_GenerateDecodedString \1, 0 ; 0 = no automatic newline
+		FSTRING_GenerateDecodedString \1, 0 ; 0 = no automatic newline
 		even
 	@instr_end\@:
 

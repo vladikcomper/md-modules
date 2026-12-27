@@ -21,22 +21,22 @@ _sym	equ		$B0
 _disp	equ		$C0
 _str	equ		$D0
 
-byte	equ		0
-word	equ		1
-long	equ		3
+_byte	equ		0
+_word	equ		1
+_long	equ		3
 
 ; for number formatters ...
-signed	equ		8
+_signed	equ		8
 
 ; for symbol formatters ...
-split	equ		8				; display symbol/offset only, don't draw displacement yet ...
-forced	equ		4				; display <unknown> if symbol was not found
+_split	equ		8				; display symbol/offset only, don't draw displacement yet ...
+_forced	equ		4				; display <unknown> if symbol was not found
 
 ; for symbol displacement or offset formatters ...
-weak	equ		8				; don't draw offset (for use with _sym|forced, see above)
+_weak	equ		8				; don't draw offset (for use with _sym|_forced, see above)
 
 ; ---------------------------------------------------------------
-__FSTRING_GenerateArgumentsCode:	macro string
+FSTRING_GenerateArgumentsCode:	macro string
 
 	__pos:	= instr(\string,'%<')		; token position
 	__stack:= 0						; size of actual stack
@@ -106,7 +106,7 @@ __FSTRING_GenerateArgumentsCode:	macro string
 	endm
 
 ; ---------------------------------------------------------------
-__FSTRING_GenerateDecodedString:	macro string, addnewline
+FSTRING_GenerateDecodedString:	macro string, addnewline
 
 	__lpos:	= 1							; start position
 	__pos:	= instr(\string,'%<')		; token position
@@ -131,26 +131,21 @@ __FSTRING_GenerateDecodedString:	macro string, addnewline
 			
 			; Validate format setting ("param")
 			if strlen("\__param")<1
-				__param: substr ,,"hex"			; if param is ommited, set it to "hex"
+				__param: substr ,,"_hex"		; if param is ommited, set it to "hex"
 			elseif strcmp("\__param","signed")
-				__param: substr ,,"hex+signed"	; if param is "signed", correct it to "hex+signed"
+				__param: substr ,,"_hex+_signed"; if param is "signed", correct it to "hex+signed"
 			endif
 
 			if (\__param < $80)
-#ifdef BUNDLE-AXM68K
-## For AXM68K compatibility, we replace "dec" with "deci"
-				inform	2,"Illegal operand format setting: ""\__param\"". Expected ""hex"", ""deci"", ""bin"", ""sym"", ""str"" or their derivatives."
-#else
-				inform	2,"Illegal operand format setting: ""\__param\"". Expected ""hex"", ""dec"", ""bin"", ""sym"", ""str"" or their derivatives."
-#endif
+				inform	2,"Illegal operand format setting: ""\__param\""."
 			endif
 
 			if "\__type"=".b"
 				dc.b	\__param
 			elseif "\__type"=".w"
-				dc.b	\__param|1
+				dc.b	\__param|_word
 			else
-				dc.b	\__param|3
+				dc.b	\__param|_long
 			endif
 
 		; Expression is an inline constant (e.g. %<endl> )
@@ -167,7 +162,7 @@ __FSTRING_GenerateDecodedString:	macro string, addnewline
 	__substr:	substr	__lpos,,\string
 	dc.b	"\__substr"
 	if addnewline
-		dc.b	endl
+		dc.b	_endl
 	endif
 	dc.b	0
 

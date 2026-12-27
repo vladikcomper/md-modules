@@ -10,7 +10,7 @@
 
 
 		include	"..\core\Macros.asm"			; for "__global"
-		include	"..\core\Console.defs.asm"		; for "_pal0", "_newl" etc
+		include	"..\core\Console.defs.asm"		; for "_pal0", "_endl" etc
 
 
 Debugger_AddressRegisters:	__global
@@ -40,6 +40,6 @@ Debugger_AddressRegisters:	__global
 
 ; -----------------------------------------------------------------------------
 @Str_ScreenHeader:
-		dc.b	_newl, _setx, 1, _setw, 38
-		dc.b	_pal1, 'Address Registers:', _newl, _newl, 0
+		dc.b	_endl, _setx, 1, _setw, 38
+		dc.b	_pal1, 'Address Registers:', _endl, _endl, 0
 		even

@@ -29,7 +29,7 @@ Console_RAM.size		equ		__rs-Console_RAM
 ; ---------------------------------------------------------------
 
 ; Drawing flags supported in strings
-_newl	equ		$E0
+_endl	equ		$E0
 _cr		equ		$E6
 _pal0	equ		$E8
 _pal1	equ		$EA

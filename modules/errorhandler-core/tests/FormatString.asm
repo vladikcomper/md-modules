@@ -201,37 +201,37 @@ addTest macro args,source_str,compare_str
 
 	; #04: Formatters test #1
 	addTest { <.w 1234>, <.l $01234567>, <.l $89ABCDEF> }, &
-			<_dec|word,_hex|long,_hex|long,$00>, &
+			<_dec|_word,_hex|_long,_hex|_long,$00>, &
 			<'12340123456789ABCDEF'>
 
 	; #05: Formatters test #2
 	addTest { <.w 1234>, <.l $01234567>, <.l $89ABCDEF> }, &
-			<_dec|word,' ',_hex|long,' ',_hex|long,$00>, &
+			<_dec|_word,' ',_hex|_long,' ',_hex|_long,$00>, &
 			<'1234 01234567 89ABCDEF'>
 
 	; #06: Formatters test #3
 	addTest { <.w 1234>, <.l $01234567>, <.l $89ABCDEF> }, &
-			<'--',_dec|word,' ',_hex|long,' ',_hex|long,'--',$00>, &
+			<'--',_dec|_word,' ',_hex|_long,' ',_hex|_long,'--',$00>, &
 			<'--1234 01234567 89ABCDEF--'>
 
 	; #07: Buffer limit + formatters test #1
 	addTest { <.w 1234>, <.l $01234567>, <.l $89ABCDEF> }, &
-			<'--------',_dec|word,' ',_hex|long,' ',_hex|long,'--',$00>, &
+			<'--------',_dec|_word,' ',_hex|_long,' ',_hex|_long,'--',$00>, &
 			<'--------1234 01234567 89ABCDEF--'>
 
 	; #08: Buffer limit + formatters test #2
 	addTest { <.w 1234>, <.l $01234567>, <.l $89ABCDEF> }, &
-			<'----------',_dec|word,' ',_hex|long,' ',_hex|long,'--',$00>, &
+			<'----------',_dec|_word,' ',_hex|_long,' ',_hex|_long,'--',$00>, &
 			<'----------1234 01234567 89ABCDEF'>
 
 	; #09: Buffer limit + formatters test #3
 	addTest { <.w 1234>, <.l $01234567>, <.l $89ABCDEF> }, &
-			<'-----------',_dec|word,' ',_hex|long,' ',_hex|long,'--',$00>, &
+			<'-----------',_dec|_word,' ',_hex|_long,' ',_hex|_long,'--',$00>, &
 			<'-----------1234 01234567 89ABCDE'>
 
 	; #10: Multiple formatters test
 	addTest { <.w 1234>, <.l $01234567>, <.l $89ABCDEF> }, &
-			<_dec|word|signed,' ',_bin|byte,' ',_hex|byte|signed,$00>, &
+			<_dec|_word|_signed,' ',_bin|_byte,' ',_hex|_byte|_signed,$00>, &
 			<'+1234 00100011 +67'>
 
 	; #11: String decoding test #1
@@ -301,27 +301,27 @@ addTest macro args,source_str,compare_str
 
 	; #24: Labels test #1
 	addTest { <.l short_data_chunk> }, &
-			<_sym|long,$00>, &
+			<_sym|_long,$00>, &
 			<'short_data_chunk'>
 
 	; #25: Labels test #2
 	addTest { <.l short_data_chunk+1> }, &
-			<_sym|long,$00>, &
+			<_sym|_long,$00>, &
 			<'short_data_chunk+1'>
 
 	; #26: Labels test #3
 	addTest { <.l long_data_chunk+$10001> }, &
-			<_sym|long,$00>, &
+			<_sym|_long,$00>, &
 			<'long_data_chunk+10001'>
 
 	; #27: Buffer limit + Lables test
 	addTest { <.l long_data_chunk+$10001> }, &
-			<'Overflow>>> ',_sym|long,$00>, &
+			<'Overflow>>> ',_sym|_long,$00>, &
 			<'Overflow>>> long_data_chunk+1000'>
 
 	; #28: Signed hex numbers test
 	addTest { <.w $1234>, <.l -$01234567>, <.w $FFFF> }, &
-			<_hex|word|signed,' ',_hex|long|signed,' ',_hex|word|signed,$00>, &
+			<_hex|_word|_signed,' ',_hex|_long|_signed,' ',_hex|_word|_signed,$00>, &
 			<'+1234 -01234567 -0001'>
 
 	; #29: Empty output test #1
@@ -336,142 +336,142 @@ addTest macro args,source_str,compare_str
 
 	; #31: Advanced symbol output test #1
 	addTest { <.l $100> }, &
-			<_sym|long,$00>, &
+			<_sym|_long,$00>, &
 			<'Offset_100'>
 
 	; #32: Advanced symbol output test #2
 	addTest { <.l $101> }, &
-			<_sym|long,$00>, &
+			<_sym|_long,$00>, &
 			<'Offset_100+1'>
 
 	; #33: Advanced symbol output test #3
 	addTest { <.l $1FF> }, &
-			<_sym|long,$00>, &
+			<_sym|_long,$00>, &
 			<'Offset_100+FF'>
 
 	; #34: Advanced symbol output test #4 (non-existent symbol)
 	addTest { <.l 0> }, &
-			<_sym|long,$00>, &
+			<_sym|_long,$00>, &
 			<'00000000'>
 
 	; #35: Advanced symbol output test #5 (non-existent symbol)
 	addTest { <.l 0> }, &
-			<_sym|long|forced,$00>, &
+			<_sym|_long|_forced,$00>, &
 			<'<unknown>'>
 
 	; #36: Advanced symbol output test #6 (non-existent symbol)
 	addTest { <.l $FF> }, &
-			<_sym|long,$00>, &
+			<_sym|_long,$00>, &
 			<'000000FF'>
 
 	; #37: Advanced symbol output test #7 (non-existent symbol)
 	addTest { <.l $FF> }, &
-			<_sym|long|forced,$00>, &
+			<_sym|_long|_forced,$00>, &
 			<'<unknown>'>
 
 	; #38: Advanced symbol output test #8 (far away symbol)
 	addTest { <.l $20000> }, &
-			<_sym|long|forced,$00>, &
+			<_sym|_long|_forced,$00>, &
 			<'long_data_chunk+FF80'>
 
 	; #39: Advanced symbol output test #9 (far away symbol)
 	addTest { <.l $20080> }, &
-			<_sym|long|forced,$00>, &
+			<_sym|_long|_forced,$00>, &
 			<'long_data_chunk+10000'>
 
 	; #40: Advanced symbol output test #10 (RAM addr)
 	addTest { <.l $FF0000> }, &
-			<_sym|long,$00>, &
+			<_sym|_long,$00>, &
 			<'RAM_Offset_FF0000'>
 
 	; #41: Advanced symbol output test #11 (RAM addr)
 	addTest { <.l $FFFF0000> }, &
-			<_sym|long|forced,$00>, &
+			<_sym|_long|_forced,$00>, &
 			<'RAM_Offset_FF0000'>
 
 	; #42: Advanced symbol output test #12 (RAM addr)
 	addTest { <.l $FFFF0001> }, &
-			<_sym|long,$00>, &
+			<_sym|_long,$00>, &
 			<'RAM_Offset_FF0000+1'>
 
 	; #43: Advanced symbol output test #13 (RAM addr)
 	addTest { <.l $FFFF0002> }, &
-			<_sym|long|forced,$00>, &
+			<_sym|_long|_forced,$00>, &
 			<'RAM_Offset_FF0000+2'>
 
 	; #44: Advanced symbol output test #10 (RAM addr #2)
 	addTest { <.l $FF8000> }, &
-			<_sym|long,$00>, &
+			<_sym|_long,$00>, &
 			<'RAM_Offset_FFFF8000'>
 
 	; #45: Advanced symbol output test #11 (RAM addr #2)
 	addTest { <.w $8000> }, &
-			<_sym|word,$00>, &
+			<_sym|_word,$00>, &
 			<'RAM_Offset_FFFF8000'>
 
 	; #46: Advanced symbol output test #12 (RAM addr #2)
 	addTest { <.w $8001> }, &
-			<_sym|word,$00>, &
+			<_sym|_word,$00>, &
 			<'RAM_Offset_FFFF8000+1'>
 
 	; #47: Advanced symbol output test #13 (RAM addr #3)
 	addTest { <.w $FF> }, &
-			<_sym|byte,$00>, &
+			<_sym|_byte,$00>, &
 			<'RAM_End'>
 
 	; #48: Symbol and displacement test #1
 	addTest { <.l $1001> }, &
-			<_sym|long|split,_disp,$00>, &
+			<_sym|_long|_split,_disp,$00>, &
 			<'ShouldOverflowBufferWithDis+1'>
 
 	; #49: Symbol and displacement test #2
 	addTest { <.l $1001> }, &
-			<'>>>',_sym|long|split,_disp,'this is no longer visible!',$00>, &
+			<'>>>',_sym|_long|_split,_disp,'this is no longer visible!',$00>, &
 			<'>>>ShouldOverflowBufferWithDis+1'>
 
 	; #50: Symbol and displacement test #3
 	addTest { <.l $1001> }, &
-			<'>>>',_sym|long|split,'(',_disp,')',$00>, &
+			<'>>>',_sym|_long|_split,'(',_disp,')',$00>, &
 			<'>>>ShouldOverflowBufferWithDis(+'>
 
 	; #51: Symbol and displacement test #4
 	addTest { <.l $1000> }, &
-			<_sym|long|split,'(',_disp,')',$00>, &
+			<_sym|_long|_split,'(',_disp,')',$00>, &
 			<'ShouldOverflowBufferWithDis()'>
 
 	; #52: Symbol and displacement test #5
 	addTest { <.l $1003> }, &
-			<'>>>>',_sym|long,$00>, &
+			<'>>>>',_sym|_long,$00>, &
 			<'>>>>ShouldOverflowBufferWithDisp'>
 
 	; #53: Symbol and displacement test #6
 	addTest { <.l $1005> }, &
-			<_sym|long,$00>, &
+			<_sym|_long,$00>, &
 			<'ShouldOverflowBufferWithDisp2+1'>
 
 	; #54: Symbol and displacement test #7
 	addTest { <.l $1007> }, &
-			<_sym|long,$00>, &
+			<_sym|_long,$00>, &
 			<'ShouldOverflowBufferEvenWithoutD'>
 
 	; #55: Symbol and displacement test #8
 	addTest { <.l $1009> }, &
-			<_sym|long,$00>, &
+			<_sym|_long,$00>, &
 			<'ShouldOverflowBufferEvenWithoutD'>
 
 	; #56: Symbol and displacement test #9
 	addTest { <.l $100B> }, &
-			<_sym|long,$00>, &
+			<_sym|_long,$00>, &
 			<'ShouldOverflowBufferEvenWithoutD'>
 
 	; #57: Symbol and displacement test #10
 	addTest { <.l long_data_chunk+$10010> }, &
-			<_sym|long,$00>, &
+			<_sym|_long,$00>, &
 			<'long_data_chunk+10010'>
 
 	; #58: Symbol and displacement test #11
 	addTest { <.l long_data_chunk+$100010> }, &
-			<_sym|long,$00>, &
+			<_sym|_long,$00>, &
 			<'long_data_chunk+100010'>
 
 	; #59: Control character with argument flow: Fits buffer

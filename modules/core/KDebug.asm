@@ -75,9 +75,9 @@ KDebug_Write_Formatted: __global
 		move.b	(a0)+, d7
 		bgt.s	@write_buffer			; if not null-terminator or flag, branch
 		beq.s	@write_buffer_done		; if null-terminator, branch
-		sub.b	#_newl, d7				; is flag "new line"?
+		sub.b	#_endl, d7				; is flag "new line"?
 		beq.s	@write_buffer			; if yes, branch
-		cmp.b	#_setw-_newl, d7		; is is it flag without arguments?
+		cmp.b	#_setw-_endl, d7		; is is it flag without arguments?
 		blt.s	@write_buffer_next		; if yes, only skip the flag itself
 		addq.w	#1, a0					; otherwise, skip argument as well
 		bra.s	@write_buffer_next		; ''
@@ -134,9 +134,9 @@ KDebug_Write:	__global
 		move.b	(a0)+, d7
 		bgt.s	@write_buffer			; if not null-terminator or flag, branch
 		beq.s	@write_buffer_done		; if null-terminator, branch
-		sub.b	#_newl, d7				; is flag "new line"?
+		sub.b	#_endl, d7				; is flag "new line"?
 		beq.s	@write_buffer			; if yes, branch
-		cmp.b	#_setw-_newl, d7		; is is it flag without arguments?
+		cmp.b	#_setw-_endl, d7		; is is it flag without arguments?
 		blt.s	@write_buffer_next		; if yes, only skip the flag itself
 		addq.w	#1, a0					; otherwise, skip argument as well
 		bra.s	@write_buffer_next		; ''

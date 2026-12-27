@@ -10,7 +10,7 @@
 
 
 	include	"..\core\Macros.asm"			; for "__global"
-	include	"..\core\Console.defs.asm"		; for "_pal0", "_newl" etc
+	include	"..\core\Console.defs.asm"		; for "_pal0", "_endl" etc
 
 
 Debugger_Backtrace:	__global
@@ -118,6 +118,6 @@ Debugger_Backtrace:	__global
 
 ; -----------------------------------------------------------------------------
 @Str_ScreenHeader:
-	dc.b	_newl, _setx, 1, _setw, 38
-	dc.b	_pal1, 'Backtrace:', _newl, _newl, 0
+	dc.b	_endl, _setx, 1, _setw, 38
+	dc.b	_pal1, 'Backtrace:', _endl, _endl, 0
 	even

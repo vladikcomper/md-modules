@@ -615,7 +615,7 @@ ErrorHandler_ConsoleConfig_Shared:	__global
 ; -----------------------------------------------------------------------------
 
 Str_SetErrorScreen:
-	dc.b	_pal1, _newl, _setx, 1, _setw, 38, 0
+	dc.b	_pal1, _endl, _setx, 1, _setw, 38, 0
 
 Str_Address:
 	dc.b	_pal1, 'Address: ', 0
@@ -627,16 +627,16 @@ Str_Caller:
  	dc.b	_pal1, 'Caller: ', 0
 
 Str_OffsetLocation_24bit:	__global
-	dc.b	_pal2, _hex|byte, _hex|word, ' ', _pal0, _sym|long|split|forced, _pal2, _disp|weak, 0
+	dc.b	_pal2, _hex|_byte, _hex|_word, ' ', _pal0, _sym|_long|_split|_forced, _pal2, _disp|_weak, 0
 
 Str_OffsetLocation_32bit:	__global
-	dc.b	_pal2, _hex|long, ' ', _pal0, _sym|long|split|forced, _pal2, _disp|weak, 0
+	dc.b	_pal2, _hex|_long, ' ', _pal0, _sym|_long|_split|_forced, _pal2, _disp|_weak, 0
 
 Str_USP:
-	dc.b	_setx, $10, _pal0, 'usp: ', _pal2, _hex|long, 0
+	dc.b	_setx, $10, _pal0, 'usp: ', _pal2, _hex|_long, 0
 
 Str_SR:
-	dc.b	_setx, $03, _pal0, 'sr: ', _pal2, _hex|word, 0
+	dc.b	_setx, $03, _pal0, 'sr: ', _pal2, _hex|_word, 0
 
 Str_VInt:
 	dc.b	_pal1, 'VInt: ', 0
