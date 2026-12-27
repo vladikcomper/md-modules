@@ -4,10 +4,10 @@
 ; MD Shell
 ; A custom shell for running M68K code as Mega-Drive ROM
 ;
-; (c) 2023-2024, Vladikcomper
+; (c) 2023-2027, Vladikcomper
 ; -----------------------------------------------------------------------------
 
-MDSHELL_VERSION:	equs	"MD Shell v.2.6"
+MDSHELL_VERSION:	equs	"MD Shell v.2.7"
 
 ; -----------------------------------------------------------------------------
 
@@ -39,7 +39,7 @@ Vectors:
 ; -----------------------------------------------------------------------------
 ROMHeader:
 	dc.b	'SEGA MEGA DRIVE ' 										; Hardware system ID
-	dc.b	'(C)VLAD 2023.JAN'										; Release date
+	dc.b	'(C)VLAD 2027.JAN'										; Release date
 	dc.b	'SEGA MEGA DRIVE APPLICATION                     '		; Domestic name
 	dc.b	'SEGA MEGA DRIVE APPLICATION                     '		; International name
 	dc.b	'GM xxxxxxxx-xx'										; Serial/version number
