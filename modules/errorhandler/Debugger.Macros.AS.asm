@@ -637,28 +637,60 @@ __FSTRING_GenerateDecodedString:	macro string, addnewline
 		if ((strlen(.__type)==2)&&(substr(.__type,0,1)=="."))
 			.__param:	set		substr(string,.__midpos+1,.__endpos-.__midpos-1)	; param
 
-			; Validate format setting ("param")
-			if (strlen(.__param)<1)
-				.__param: 	set		"hex"			; if param is ommited, set it to "hex"
-			elseif (.__param=="signed")
-				.__param:	set		"hex+signed"	; if param is "signed", correct it to "hex+signed"
-			endif
+			; Decode format setting ("param") based on supported arguments (and their cobinations)
+			switch lowstring(.__param)
+			case "","hex"
+				.__param_val: set _f_hex
+			case "dec"
+				.__param_val: set _f_dec
+			case "bin"
+				.__param_val: set _f_bin
+			case "sym"
+				.__param_val: set _f_sym
+			case "str"
+				.__param_val: set _f_str
+			case "symdisp"
+				.__param_val: set _f_symdisp
+			case "signed","hex+signed","signed+hex","hex|signed","signed|hex"
+				.__param_val: set _f_hex|_f_signed
+			case "dec+signed","signed+dec","dec|signed","signed|dec"
+				.__param_val: set _f_dec|_f_signed
+			case "bin+signed","signed+bin","bin|signed","signed|bin"
+				.__param_val: set _f_bin|_f_signed
+			case "sym+split","split+sym","sym|split","split|sym"
+				.__param_val: set _f_sym|_f_split
+			case "sym+forced","forced+sym","sym|forced","forced|sym"
+				.__param_val: set _f_sym|_f_forced
+			case "sym+split+forced","sym+forced+split","forced+split+sym","forced+sym+split","split+forced+sym","split+sym+forced"
+				.__param_val: set _f_sym|_f_split|_f_forced
+			case "sym|split|forced","sym|forced|split","forced|split|sym","forced|sym|split","split|forced|sym","split|sym|forced"
+				.__param_val: set _f_sym|_f_split|_f_forced
+			case "symdisp+weak","weak+symdisp","symdisp|weak","weak|symdisp"
+				.__param_val: set _f_symdisp
+			elsecase
+				.__param_val: set val(.__param)
+			endcase
 
-			if (val(.__param) < $80)
+			if (.__param_val < $80)
 				!error "Illegal operand format setting: \{.__param}. Expected hex, dec, bin, sym, str or their derivatives."
 			endif
 
 			if (.__type==".b")
-				dc.b	val(.__param)
+				dc.b	.__param_val
 			elseif (.__type==".w")
-				dc.b	val(.__param)|1
+				dc.b	.__param_val|_f_word
 			else
-				dc.b	val(.__param)|3
+				dc.b	.__param_val|_f_long
 			endif
 
-		; Expression is an inline constant (e.g. %<endl> )
+		; Expression is an inline constant (e.g. `%<endl>`)
 		else
-			dc.b	val(substr(string,.__pos+1+1,.__endpos-.__pos-2))
+			.__const: 	set	substr(string,.__pos+1+1,.__endpos-.__pos-2)
+			; Manually `_f_` prefix to supported constants so they resolve; AS is terrible, so it's all about hacks.
+			if ((.__const == "endl")||(.__const == "cr")||(.__const == "pal0")||(.__const == "pal1")||(.__const == "pal2")||(.__const == "pal3")||(.__const == "setw")||(.__const == "setx")||(.__const == "setoff")||(.__const == "setpat")||(.__const == "symdisp"))
+				.__const:	set		"_f_\{.__const}"
+			endif
+			dc.b	val(.__const)
 		endif
 
 		.__lpos:	set		.__endpos+1
@@ -673,7 +705,7 @@ __FSTRING_GenerateDecodedString:	macro string, addnewline
 	; Write part of string before the end
 	dc.b	substr(string, .__lpos, 0)
 	if addnewline
-		dc.b	endl
+		dc.b	_f_endl
 	endif
 	dc.b	0
 

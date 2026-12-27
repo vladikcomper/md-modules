@@ -36,3 +36,11 @@ DEBUGGER__EXTENSIONS__BTN_C_DEBUGGER:	equ		0		; disabled
 DEBUGGER__STR_OFFSET_SELECTOR:			equ		MDDBG__Str_OffsetLocation_24bit
 
 #endif
+; Since MD Debugger 2.7 all formatted string constants are now prefixed,
+; e.g. `hex`/`pal0`/`endl` -> `_f_hex`/`_f_pal0`/`_f_endl`.
+; This only affects manually declared strings (e.g. `dc.b "Hello", _f_endl`),
+; formatted string macros syntax is unchanged (e.g. `Console.Write "Hello%<endl>"`).
+; For backwards compatibility reasons, legacy constants are still enabled by default,
+; though some newer disassemblies may want to disable them to avoid name clashes.
+; Use 0 to disable legacy constants
+DEBUGGER__LEGACY_FSTRING_CONSTANTS:			equ		1

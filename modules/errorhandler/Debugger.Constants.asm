@@ -8,9 +8,21 @@
 ; ----------------------------
 
 ; General arguments format flags
-hex		equ		$80				; flag to display as hexadecimal number
+_f_hex		equ		$80			; flag to display as hexadecimal number
 #ifdef BUNDLE-AXM68K
 ## For AXM68K compatibility, we replace "dec" with "deci"
+_f_deci		equ		$90			; flag to display as decimal number
+#else
+_f_dec		equ		$90			; flag to display as decimal number
+#endif
+_f_bin		equ		$A0			; flag to display as binary number
+_f_sym		equ		$B0			; flag to display as symbol (treat as offset, decode into symbol +displacement, if present)
+_f_symdisp	equ		$C0			; flag to display as symbol's displacement alone (DO NOT USE, unless complex formatting is required, see notes below)
+_f_str		equ		$D0			; flag to display as string (treat as offset, insert string from that offset)
+
+	if DEBUGGER__LEGACY_FSTRING_CONSTANTS
+hex		equ		$80				; flag to display as hexadecimal number
+#ifdef BUNDLE-AXM68K
 deci	equ		$90				; flag to display as decimal number
 #else
 dec		equ		$90				; flag to display as decimal number
@@ -19,6 +31,7 @@ bin		equ		$A0				; flag to display as binary number
 sym		equ		$B0				; flag to display as symbol (treat as offset, decode into symbol +displacement, if present)
 symdisp	equ		$C0				; flag to display as symbol's displacement alone (DO NOT USE, unless complex formatting is required, see notes below)
 str		equ		$D0				; flag to display as string (treat as offset, insert string from that offset)
+	endif
 
 ; NOTES:
 ;	* By default, the "sym" flag displays both symbol and displacement (e.g.: "Map_Sonic+$2E")
@@ -43,39 +56,65 @@ str		equ		$D0				; flag to display as string (treat as offset, insert string fro
 #else
 ; ... for number formatters (hex, dec, bin)
 #endif
-signed	equ		8				; treat number as signed (display + or - before the number depending on sign)
+_f_signed	equ		8			; treat number as signed (display + or - before the number depending on sign)
 
 ; ... for symbol formatter (sym)
-split	equ		8				; DO NOT write displacement (if present), skip and wait for "symdisp" flag to write it later (optional)
-forced	equ		4				; display "<unknown>" if symbol was not found, otherwise, plain offset is displayed by the displacement formatter
+_f_split	equ		8			; DO NOT write displacement (if present), skip and wait for "symdisp" flag to write it later (optional)
+_f_forced	equ		4			; display "<unknown>" if symbol was not found, otherwise, plain offset is displayed by the displacement formatter
 
 ; ... for symbol displacement formatter (symdisp)
-weak	equ		8				; DO NOT write plain offset if symbol is displayed as "<unknown>"
+_f_weak	equ		8			; DO NOT write plain offset if symbol is displayed as "<unknown>"
 
 ; Argument type flags:
 ; - DO NOT USE in formatted strings processed by macros, as these are included automatically
 ; - ONLY USE when writting down strings manually with DC.B
-byte	equ		0
-word	equ		1
-long	equ		3
+_f_byte	equ		0
+_f_word	equ		1
+_f_long	equ		3
+
+	if DEBUGGER__LEGACY_FSTRING_CONSTANTS
+signed		equ		8
+split		equ		8
+forced		equ		4
+weak		equ		8
+byte		equ		0
+word		equ		1
+long		equ		3
+	endif
 
 ; -----------------------
 ; Console control flags
 ; -----------------------
 
 ; Plain control flags: no arguments following
+_f_endl	equ		$E0			; "End of line": flag for line break
+_f_cr		equ		$E6			; "Carriage return": jump to the beginning of the line
+_f_pal0	equ		$E8			; use palette line #0
+_f_pal1	equ		$EA			; use palette line #1
+_f_pal2	equ		$EC			; use palette line #2
+_f_pal3	equ		$EE			; use palette line #3
+
+	if DEBUGGER__LEGACY_FSTRING_CONSTANTS
 endl	equ		$E0				; "End of line": flag for line break
 cr		equ		$E6				; "Carriage return": jump to the beginning of the line
 pal0	equ		$E8				; use palette line #0
 pal1	equ		$EA				; use palette line #1
 pal2	equ		$EC				; use palette line #2
 pal3	equ		$EE				; use palette line #3
+	endif
 
 ; Parametrized control flags: followed by 1-byte argument
+_f_setw		equ		$F0			; set line width: number of characters before automatic line break
+_f_setoff	equ		$F4			; set tile offset: lower byte of base pattern, which points to tile index of ASCII character 00
+_f_setpat	equ		$F8			; set tile pattern: high byte of base pattern, which determines palette flags and $100-tile section id
+_f_setx		equ		$FA			; set x-position
+
+	if DEBUGGER__LEGACY_FSTRING_CONSTANTS
 setw	equ		$F0				; set line width: number of characters before automatic line break
 setoff	equ		$F4				; set tile offset: lower byte of base pattern, which points to tile index of ASCII character 00
 setpat	equ		$F8				; set tile pattern: high byte of base pattern, which determines palette flags and $100-tile section id
 setx	equ		$FA				; set x-position
+	endif
 
 ; -----------------------------
 ; Error handler control flags

@@ -519,6 +519,39 @@ __FSTRING_GenerateArgumentsCode:	macro string
 ; ---------------------------------------------------------------
 __FSTRING_GenerateDecodedString:	macro string, addnewline
 
+	; Local constant aliases (without `_eh_` prefix)
+#ifdef BUNDLE-AXM68K
+	local	hex,deci,bin,sym,symdisp,str,signed,split,forced,weak
+#else
+	local	hex,dec,bin,sym,symdisp,str,signed,split,forced,weak
+#endif
+	local	endl,cr,pal0,pal1,pal2,pal3,setw,setoff,setpat,setx
+
+	hex:		equ	_f_hex
+#ifdef BUNDLE-AXM68K
+	deci:		equ	_f_deci
+#else
+	dec:		equ	_f_dec
+#endif
+	bin:		equ	_f_bin
+	sym:		equ	_f_sym
+	symdisp:	equ	_f_symdisp
+	str:		equ	_f_str
+	signed:		equ	_f_signed
+	split:		equ	_f_split
+	forced:		equ	_f_forced
+	weak:		equ	_f_weak
+	endl:		equ	_f_endl
+	cr:			equ	_f_cr
+	pal0:		equ	_f_pal0
+	pal1:		equ	_f_pal1
+	pal2:		equ	_f_pal2
+	pal3:		equ	_f_pal3
+	setw:		equ	_f_setw
+	setoff:		equ	_f_setoff
+	setpat:		equ	_f_setpat
+	setx:		equ	_f_setx
+
 	__lpos:	= 1							; start position
 	__pos:	= instr(\string,'%<')		; token position
 
@@ -559,12 +592,12 @@ __FSTRING_GenerateDecodedString:	macro string, addnewline
 			if "\__type"=".b"
 				dc.b	\__param
 			elseif "\__type"=".w"
-				dc.b	\__param|1
+				dc.b	\__param|_f_word
 			else
-				dc.b	\__param|3
+				dc.b	\__param|_f_long
 			endif
 
-		; Expression is an inline constant (e.g. %<endl> )
+		; Expression is an inline constant (e.g. `%<endl>`)
 		else
 			__substr:	substr	__pos+1+1,__endpos-1,\string
 			dc.b	\__substr
