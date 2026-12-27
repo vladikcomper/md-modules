@@ -107,7 +107,7 @@ int main (int argc, const char ** argv) {
 
 	Logger::logLevel = optDebug ? Logger::Level::DEBUG : Logger::Level::WARN;
 
-	/* Pre-define symbols of requested */
+	/* Pre-define symbols if requested */
 	if (!predefinedSymbols.empty()) {
 		for (auto symbol : predefinedSymbols) {
 			Parser::symbols.insert(symbol);

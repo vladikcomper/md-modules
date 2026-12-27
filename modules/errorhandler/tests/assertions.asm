@@ -86,7 +86,7 @@ UnreachableDebugger:
 
 ; --------------------------------------------------------------
 ReachableDebugger:
-	Console.WriteLine	"%<pal1>TESTS PASSED IS HEADER ABOVE READS:%<endl>Got: 00000000"
+	Console.WriteLine	"%<pal1>TESTS PASSED IF HEADER ABOVE READS:%<endl>Got: 00000000"
 	rts
 
 ; --------------------------------------------------------------
