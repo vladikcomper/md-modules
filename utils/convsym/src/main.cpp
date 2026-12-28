@@ -383,7 +383,7 @@ int main (int argc, const char ** argv) {
 			PCRE2_UCHAR8 pcre2ErrorMessage[128];
 			pcre2_get_error_message(pcre2ErrorCode, pcre2ErrorMessage, sizeof(pcre2ErrorMessage));
 			// FIXME: Try-catch?
-			Logger::error("Failed to compile filter regex at offset {}: {}", pcre2ErrorOffset, pcre2ErrorMessage);
+			Logger::error("Failed to compile filter regex at offset {}: {}", pcre2ErrorOffset, reinterpret_cast<const char*>(pcre2ErrorMessage));
 			return -5;
 		}
 
