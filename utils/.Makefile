@@ -9,7 +9,7 @@ CONVSYM := $(UTILS_DIR)/../build/utils/convsym
 CBUNDLE := $(UTILS_DIR)/../build/utils/cbundle
 BLOBTOASM := $(UTILS_DIR)/blobtoasm/blobtoasm.py
 
-.PHONY: all
+.PHONY: all $(CONVSYM) $(CBUNDLE)
 
 all:	$(CONVSYM) $(CBUNDLE)
 
