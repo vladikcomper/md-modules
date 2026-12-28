@@ -61,7 +61,7 @@ There are two types of tokes:
 		- Is nearest symbol isn't found or symbol table isn't available, it will draw raw value instead (e.g. `FF001C` for the example above);
 		- `sym|forced` forces to display `<unknown>` instead of a raw value if symbol was not found (useful if you've already drawn full offset before so you don't repeat yourself);
 		- `sym|split` displays the nearest symbol only, ignoring the displacement, if any (e.g. `RAM_Start` instead of `RAM_Start+$1C` for the example above); if symbol wasn't found, displays the raw value or `<undefined>` if you use `sym|split|forced`;
-		- `sym|split|forced` then `disp|weak` can be used if you need to format symbol name and displacement separately, e.g.: `"%<.l myPointer sym|split|forced>%<pal2>%<disp|weak>"`.
+		- `sym|split|forced` then `symdisp|weak` can be used if you need to format symbol name and displacement separately, e.g.: `"%<.l myPointer sym|split|forced>%<pal2>%<symdisp|weak>"`.
 	- `str` - treat value as a pointer to a null-terminated string (C-style string).
 
 **Examples:**
