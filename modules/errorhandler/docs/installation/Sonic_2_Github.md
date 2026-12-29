@@ -139,7 +139,7 @@ Once everything's done, congratulations, the Error Handler is installed, you're 
 
 3. Extract the ConvSym executable to the correct path in your disassembly depending on your platform:
 
-	- `build_tools\Windows-x86\convsym.exe` for Windows;
+	- `build_tools\Windows-x86_64\convsym.exe` for Windows;
 	- `build_tools/Linux-x86_64/convsym` for Linux (64-bit);
 	- `build_tools/BSD-x86_64/convsym` for FreeBSD;
 	- `build_tools/Mac-x86_64/convsym` for MacOS;

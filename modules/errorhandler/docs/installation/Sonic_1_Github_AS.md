@@ -80,7 +80,7 @@ Once everything's done, congratulations, the Error Handler is installed, you're 
 
 2. Download the ConvSym utility and extract its executable to the correct path in your disassembly depending on your platform:
 
-	- `build_tools\Windows-x86\convsym.exe` for Windows (64-bit);
+	- `build_tools\Windows-x86_64\convsym.exe` for Windows (64-bit);
 	- `build_tools/Linux-x86_64/convsym` for Linux (64-bit);
 
 3. Open `build.lua` and locate the following lines at the end of the file:
