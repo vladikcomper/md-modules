@@ -145,89 +145,30 @@ Once everything's done, congratulations, the Error Handler is installed, you're 
 	Open `s2.asm` and search for `padToPowerOfTwo =`. You should see the following fragment:
 
 	```m68k
-	;	| If 0, a REV00 ROM is built
-	;	| If 1, a REV01 ROM is built, which contains some fixes
-	;	| If 2, a (probable) REV02 ROM is built, which contains even more fixes
 	padToPowerOfTwo = 1
+	;	| If 1, pads the end of the ROM to the next power of two bytes (for real hardware)
 	```
 
 	Change `padToPowerOfTwo = 1` to `padToPowerOfTwo = 0`.
 
-4. Open `build.lua` and locate the following lines:
+4. Open `build.lua` and locate the `amend_sound_driver_size` function. We want to make it reusable for both ROM builds, so make three small changes:
+
+	- Add a `rompath` parameter to the function signature: `local function amend_sound_driver_size(rompath)`
+	- Replace the hard-coded ROM file name with the parameter: `local rom = io.open(rompath, "r+b")`
+	- Remove the `os.remove("s2.h")` line at the end of the function, along with its comment. We'll run it later, after both builds.
+
+5. Next, find the `amend_sound_driver_size()` call near the bottom of the file and **replace** it with this:
 
 	```lua
-	message_abort_wrapper(common.build_rom("s2", "s2built", "", "-p=0 -z=0," .. (improved_sound_driver_compression and "saxman-optimised" or "saxman-bugged") .. ",Size_of_Snd_driver_guess,after", true, repository))
+	amend_sound_driver_size("s2built.bin")
 
-	-- Correct the compressed sound driver size, which we couldn't do until p2bin had been ran.
-	local comp_z80_size, movewZ80CompSize
-
-	for line in io.lines("s2.h") do
-		local match_begin, match_end = string.find(line, "comp_z80_size")
-
-		if match_begin ~= nil then
-			comp_z80_size = tonumber(line:match("0x%x+", match_end))
-		end
-
-		local match_begin, match_end = string.find(line, "movewZ80CompSize")
-
-		if match_begin ~= nil then
-			movewZ80CompSize = tonumber(line:match("0x%x+", match_end))
-		end
-	end
-
-	if comp_z80_size ~= nil and movewZ80CompSize ~= nil then
-		local rom = io.open("s2built.bin", "r+b")
-
-		rom:seek("set", movewZ80CompSize + 2)
-		rom:write(string.pack(">I2", comp_z80_size))
-
-		rom:close()
-	end
-	```
-
-	We want to make the code above reusable, so **replace** it with this:
-
-	```lua
-	-- Correct the compressed sound driver size, which we couldn't do until p2bin had been ran.
-	local function fixZ80CompSize(rompath)
-		local comp_z80_size, movewZ80CompSize
-
-		for line in io.lines("s2.h") do
-			local match_begin, match_end = string.find(line, "comp_z80_size")
-
-			if match_begin ~= nil then
-				comp_z80_size = tonumber(line:match("0x%x+", match_end))
-			end
-
-			local match_begin, match_end = string.find(line, "movewZ80CompSize")
-
-			if match_begin ~= nil then
-				movewZ80CompSize = tonumber(line:match("0x%x+", match_end))
-			end
-		end
-
-		if comp_z80_size ~= nil and movewZ80CompSize ~= nil then
-			local rom = io.open(rompath, "r+b")
-
-			rom:seek("set", movewZ80CompSize + 2)
-			rom:write(string.pack(">I2", comp_z80_size))
-
-			rom:close()
-		end
-	end
-
-	message_abort_wrapper(common.build_rom("s2", "s2built", "", "-p=0 -z=0," .. (improved_sound_driver_compression and "saxman-optimised" or "saxman-bugged") .. ",Size_of_Snd_driver_guess,after", true, repository))
-	fixZ80CompSize("s2built.bin")
-	```
-
-	We basically wrapped it into `local function ... end` block and replaced `"s2built.bin"` with `rompath` parameter. We also moved `common.build_rom` call below it and call our new `fixZ80CompSize` function specifying our ROM name dynamically.
-
-5. Finally, just **after** the code you modified above, add extra calls to build and fix a DEBUG ROM:
-
-	```lua
 	-- Create DEBUG build
-	message_abort_wrapper(common.build_rom("s2", "s2built.debug", "-D __DEBUG__ -OLIST s2.debug.lst", "-p=0 -z=0," .. (improved_sound_driver_compression and "saxman-optimised" or "saxman-bugged") .. ",Size_of_Snd_driver_guess,after", true, repository))
-	fixZ80CompSize("s2built.debug.bin")
+	common.build_rom_and_handle_failure("s2", "s2built.debug", "-D __DEBUG__ -OLIST s2.debug.lst", "-p=0 -z=0," .. compression .. ",Size_of_Snd_driver_guess,after", true, repository)
+
+	amend_sound_driver_size("s2built.debug.bin")
+
+	-- Remove the header file, since we no longer need it.
+	os.remove("s2.h")
 	```
 
 6. Now, find `os.remove("s2.h")` line just below and right **after** it, insert this fragment:
@@ -239,7 +180,7 @@ Once everything's done, congratulations, the Error Handler is installed, you're 
 		common.show_flashy_message("Build failed. See above for more details.")
 		os.exit(false)
 	end
-	os.execute(extra_tools.convsym .. " s2.lst s2built.bin -input as_lst -range 0 FFFFFF -a")
+	os.execute(extra_tools.convsym .. " s2.lst s2built.bin -input as_lst -exclude -filter \"z[A-Z].+\" -range 0 FFFFFF -a")
 	os.execute(extra_tools.convsym .. " s2.debug.lst s2built.debug.bin -input as_lst -exclude -filter \"z[A-Z].+\" -range 0 FFFFFF -a")
 	```
 
@@ -256,85 +197,66 @@ If you're having issues with insertions listed above or want to double-check, he
 
 ```diff
 diff --git a/build.lua b/build.lua
-index 8da7917..a6d6488 100755
+index f10b21f..9a89af9 100755
 --- a/build.lua
 +++ b/build.lua
-@@ -172,39 +172,59 @@ hashes_file:close()
- -- Huzzah: we are done with assembling and compressing the music.
- -- We can move onto building the rest of the ROM.
- 
--message_abort_wrapper(common.build_rom("s2", "s2built", "", "-p=0 -z=0," .. (improved_sound_driver_compression and "saxman-optimised" or "saxman-bugged") .. ",Size_of_Snd_driver_guess,after", true, repository))
--
- -- Correct the compressed sound driver size, which we couldn't do until p2bin had been ran.
--local comp_z80_size, movewZ80CompSize
-+local function fixZ80CompSize(rompath)
-+	local comp_z80_size, movewZ80CompSize
-+
-+	for line in io.lines("s2.h") do
-+		local match_begin, match_end = string.find(line, "comp_z80_size")
-+
-+		if match_begin ~= nil then
-+			comp_z80_size = tonumber(line:match("0x%x+", match_end))
-+		end
- 
--for line in io.lines("s2.h") do
--	local match_begin, match_end = string.find(line, "comp_z80_size")
-+		local match_begin, match_end = string.find(line, "movewZ80CompSize")
- 
--	if match_begin ~= nil then
--		comp_z80_size = tonumber(line:match("0x%x+", match_end))
-+		if match_begin ~= nil then
-+			movewZ80CompSize = tonumber(line:match("0x%x+", match_end))
-+		end
- 	end
- 
--	local match_begin, match_end = string.find(line, "movewZ80CompSize")
-+	if comp_z80_size ~= nil and movewZ80CompSize ~= nil then
-+		local rom = io.open(rompath, "r+b")
- 
--	if match_begin ~= nil then
--		movewZ80CompSize = tonumber(line:match("0x%x+", match_end))
-+		rom:seek("set", movewZ80CompSize + 2)
-+		rom:write(string.pack(">I2", comp_z80_size))
-+
-+		rom:close()
+@@ -135,7 +135,7 @@ SonicDriverVer = 2
  	end
  end
  
--if comp_z80_size ~= nil and movewZ80CompSize ~= nil then
--	local rom = io.open("s2built.bin", "r+b")
-+message_abort_wrapper(common.build_rom("s2", "s2built", "", "-p=0 -z=0," .. (improved_sound_driver_compression and "saxman-optimised" or "saxman-bugged") .. ",Size_of_Snd_driver_guess,after", true, repository))
+-local function amend_sound_driver_size()
++local function amend_sound_driver_size(rompath)
+ 	-- Correct the compressed sound driver size, which we couldn't do until p2bin had been ran.
+ 	local comp_z80_size, movewZ80CompSize
  
--	rom:seek("set", movewZ80CompSize + 2)
--	rom:write(string.pack(">I2", comp_z80_size))
-+fixZ80CompSize("s2built.bin")
+@@ -154,16 +154,13 @@ local function amend_sound_driver_size()
+ 	end
  
--	rom:close()
--end
-+-- Create DEBUG build
-+message_abort_wrapper(common.build_rom("s2", "s2built.debug", "-D __DEBUG__ -OLIST s2.debug.lst", "-p=0 -z=0," .. (improved_sound_driver_compression and "saxman-optimised" or "saxman-bugged") .. ",Size_of_Snd_driver_guess,after", true, repository))
+ 	if comp_z80_size ~= nil and movewZ80CompSize ~= nil then
+-		local rom = io.open("s2built.bin", "r+b")
++		local rom = io.open(rompath, "r+b")
+ 
+ 		rom:seek("set", movewZ80CompSize + 2)
+ 		rom:write(string.pack(">I2", comp_z80_size))
+ 
+ 		rom:close()
+ 	end
+-
+-	-- Remove the header file, since we no longer need it.
+-	os.remove("s2.h")
+ end
+ 
+ ----------------------
+@@ -186,10 +183,28 @@ local compression = improved_sound_driver_compression and "saxman-optimised" or
+ common.build_rom_and_handle_failure("s2", "s2built", "", "-p=0 -z=0," .. compression .. ",Size_of_Snd_driver_guess,after", true, repository)
+ 
+ -- Patch the ROM with the correct sound driver size.
+-amend_sound_driver_size()
++amend_sound_driver_size("s2built.bin")
 +
-+fixZ80CompSize("s2built.debug.bin")
- 
- -- Remove the header file, since we no longer need it.
- os.remove("s2.h")
- 
++-- Create DEBUG build
++common.build_rom_and_handle_failure("s2", "s2built.debug", "-D __DEBUG__ -OLIST s2.debug.lst", "-p=0 -z=0," .. compression .. ",Size_of_Snd_driver_guess,after", true, repository)
++
++amend_sound_driver_size("s2built.debug.bin")
++
++-- Remove the header file, since we no longer need it.
++os.remove("s2.h")
++
 +-- Append debug symbols to ROMs using ConvSym
 +local extra_tools = common.find_tools("debug symbol generator", "https://github.com/vladikcomper/md-modules", repository, "convsym")
 +if extra_tools == nil then
 +	common.show_flashy_message("Build failed. See above for more details.")
 +	os.exit(false)
 +end
-+os.execute(extra_tools.convsym .. " s2.lst s2built.bin -input as_lst -range 0 FFFFFF -a")
++os.execute(extra_tools.convsym .. " s2.lst s2built.bin -input as_lst -exclude -filter \"z[A-Z].+\" -range 0 FFFFFF -a")
 +os.execute(extra_tools.convsym .. " s2.debug.lst s2built.debug.bin -input as_lst -exclude -filter \"z[A-Z].+\" -range 0 FFFFFF -a")
-+
+ 
  -- Correct the ROM's header with a proper checksum and end-of-ROM value.
  common.fix_header("s2built.bin")
- 
 +common.fix_header("s2built.debug.bin")
-+
+ 
  -- A successful build; we can quit now.
- os.exit(exit_code, false)
+ common.exit()
 ```
 </details>
 
@@ -415,8 +337,8 @@ You can also use your debugger globally and call it from any exception. To demon
 ```m68k
 ; Debuggers mapped to pressing A/B/C on the exception screen
 ; Use 0 to disable button, use debugger's entry point otherwise.
-DEBUGGER__EXTENSIONS__BTN_A_DEBUGGER:	equ		Debugger_AddressRegisters	; display address register symbols
-DEBUGGER__EXTENSIONS__BTN_B_DEBUGGER:	equ		Debugger_Backtrace			; display exception backtrace
+DEBUGGER__EXTENSIONS__BTN_A_DEBUGGER:	equ		MDDBG__Debugger_AddressRegisters	; display address register symbols
+DEBUGGER__EXTENSIONS__BTN_B_DEBUGGER:	equ		MDDBG__Debugger_Backtrace			; display exception backtrace
 DEBUGGER__EXTENSIONS__BTN_C_DEBUGGER:	equ		0		; disabled
 ```
 
