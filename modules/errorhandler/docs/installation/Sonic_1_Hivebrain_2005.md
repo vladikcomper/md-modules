@@ -129,7 +129,7 @@ Now run `built.bat` again make sure SEGA sounds clean again.
 
 1. Go back to the release page for the recent version of MD Debugger on GitHub: https://github.com/vladikcomper/md-modules/releases/tag/v.2.6-mddebugger
 
-2. Download the ConvSym utility for Windows (or your current platform, e.g. Linux, FreeBSD, MacOS);
+2. Download the ConvSym utility for Windows;
 
 3. Extract `convsym.exe` to your disassembly's root directory.
 
@@ -234,8 +234,8 @@ You can also use your debugger globally and call it from any exception. To demon
 ```m68k
 ; Debuggers mapped to pressing A/B/C on the exception screen
 ; Use 0 to disable button, use debugger's entry point otherwise.
-DEBUGGER__EXTENSIONS__BTN_A_DEBUGGER:	equ		Debugger_AddressRegisters	; display address register symbols
-DEBUGGER__EXTENSIONS__BTN_B_DEBUGGER:	equ		Debugger_Backtrace			; display exception backtrace
+DEBUGGER__EXTENSIONS__BTN_A_DEBUGGER:	equ		MDDBG__Debugger_AddressRegisters	; display address register symbols
+DEBUGGER__EXTENSIONS__BTN_B_DEBUGGER:	equ		MDDBG__Debugger_Backtrace			; display exception backtrace
 DEBUGGER__EXTENSIONS__BTN_C_DEBUGGER:	equ		0		; disabled
 ```
 

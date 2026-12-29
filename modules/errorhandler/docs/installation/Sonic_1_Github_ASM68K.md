@@ -56,9 +56,9 @@ The `Debugger.asm` file you've included earlier is just a set of macros definiti
 
 2. If you try to run `build.bat` now, you'll find quite a few errors related to multiply-defined labels. This is because the new error handler now conflicts with Sonic 1's native one. Fixing this is pretty straight-forward. Just remove the old code.
 
-	In `sonic.asm`, find `BusError:`, which is the very first native exception handler.
+	Open `_inc/Error Handler.asm` and find `BusError:`, which is the very first native exception handler.
 
-	You need to remove all the code from the `BusError:` line through the end of "ErrorWaitForC:" (look for `; End of function ErrorWaitForC` line). This is approx. 175 lines of code to remove.
+	You need to remove all the code from the `BusError:` line through the end of "ErrorWaitForC:" (look for `; End of function ErrorWaitForC` line). This is approx. 150 lines of code to remove.
 
 3. After removing the old exceptions code, run `build.bat` and make sure your ROM builds properly. You may get a warning regarding assembler options; don't worry, this will be fixed in the next step!
 
@@ -68,7 +68,7 @@ Once everything's done, congratulations, the Error Handler is installed, you're 
 
 1. Go back to the release page for the recent version of MD Debugger on GitHub: https://github.com/vladikcomper/md-modules/releases/tag/v.2.6-mddebugger
 
-2. Download the ConvSym utility for Windows (or your current platform, e.g. Linux, FreeBSD, MacOS);
+2. Download the ConvSym utility for Windows;
 
 3. Extract `convsym.exe` to your disassembly's root directory.
 
@@ -174,8 +174,8 @@ You can also use your debugger globally and call it from any exception. To demon
 ```m68k
 ; Debuggers mapped to pressing A/B/C on the exception screen
 ; Use 0 to disable button, use debugger's entry point otherwise.
-DEBUGGER__EXTENSIONS__BTN_A_DEBUGGER:	equ		Debugger_AddressRegisters	; display address register symbols
-DEBUGGER__EXTENSIONS__BTN_B_DEBUGGER:	equ		Debugger_Backtrace			; display exception backtrace
+DEBUGGER__EXTENSIONS__BTN_A_DEBUGGER:	equ		MDDBG__Debugger_AddressRegisters	; display address register symbols
+DEBUGGER__EXTENSIONS__BTN_B_DEBUGGER:	equ		MDDBG__Debugger_Backtrace			; display exception backtrace
 DEBUGGER__EXTENSIONS__BTN_C_DEBUGGER:	equ		0		; disabled
 ```
 

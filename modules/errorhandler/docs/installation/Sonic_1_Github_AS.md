@@ -3,9 +3,9 @@
 
 > [!NOTE]
 >
-> This guide targets newer versions of Sonic 1 Disassembly (tested on v26.03, v26.06 and v26.08). It should also work on older versions with minor modifications (mostly around Lua script in Step 4).
+> This guide targets the recent Sonic 1 Github Disassembly (v26.12 and later).
 >
-> If your disassembly is older than June 2023, however, see the [older 2022 version](Sonic_1_Github_AS_old_2022.md) of this guide.
+> If your disassembly is v26.03, v26.05 or v26.08, see the [old v26.08 version](Sonic_1_Github_AS_old_v26_08.md) of this guide. If your disassembly predates June 2023, see [even older 2022 version](Sonic_1_Github_AS_old_2022.md).
 
 This guide describes a step-by-step installation process of the MD Error Handler and Debugger 2.5 and above in Sonic 1 GitHub Disassembly.
 
@@ -66,9 +66,9 @@ The `Debugger.asm` file you've included earlier is just a set of macros definiti
 
 2. If you try to run `build.lua` (or `build.bat` on Windows if Lua isn't globally available in your environment) now, you'll find quite a few errors related to multiply-defined labels. This is because the new error handler now conflicts with Sonic 1's native one. Fixing this is pretty straight-forward. Just remove the old code.
 
-	In `sonic.asm`, find `BusError:`, which is the very first native exception handler.
+	Open `_inc/Error Handler.asm` and find `BusError:`, which is the very first native exception handler.
 
-	You need to remove all the code from the `BusError:` line through the end of "ErrorWaitForC:" (look for `; End of function ErrorWaitForC` line). This is approx. 175 lines of code to remove.
+	You need to remove all the code from the `BusError:` line through the end of "ErrorWaitForC:" (look for `; End of function ErrorWaitForC` line). This is approx. 150 lines of code to remove.
 
 3. After removing the old exceptions code, run `build.lua`/`build.bat` and make sure your ROM builds properly.
 
@@ -76,22 +76,14 @@ Once everything's done, congratulations, the Error Handler is installed, you're 
 
 ## Step 4. Install ConvSym to generate debug symbols
 
-> [!NOTE]
->
-> Sonic 1 Disassembly's Lua build system was refactored in July 2023, but still changes every now and then. At the time of writing, it was last touched in August 2023. If your project is based on the disasembly from an earlier date, code changes may differ for you. Try seeing this file's history in Github to track these changes or use the [old guide](Sonic_1_Github_AS_old_2022.md).
-
 1. Go back to the release page for the recent version of MD Debugger on GitHub: https://github.com/vladikcomper/md-modules/releases/tag/v.2.6-mddebugger
 
-2. Download the ConvSym utility for your platform: Windows, Linux, FreeBSD or MacOS;
+2. Download the ConvSym utility and extract its executable to the correct path in your disassembly depending on your platform:
 
-3. Extract the ConvSym executable to the correct path in your disassembly depending on your platform:
-
-	- `build_tools\Windows-x86\convsym.exe` for Windows;
+	- `build_tools\Windows-x86\convsym.exe` for Windows (64-bit);
 	- `build_tools/Linux-x86_64/convsym` for Linux (64-bit);
-	- `build_tools/BSD-x86_64/convsym` for FreeBSD;
-	- `build_tools/Mac-x86_64/convsym` for MacOS;
 
-4. Open `build.lua` and locate the following lines at the end of the file:
+3. Open `build.lua` and locate the following lines at the end of the file:
 
 	```lua
 	-- Build the ROM.
@@ -105,10 +97,10 @@ Once everything's done, congratulations, the Error Handler is installed, you're 
 	common.exit()
 	```
 
-5. Just **after** the `common.build_rom_and_handle_failure(...)` line (i.e. before the `-- Correct the ROM's header` comment), insert this new code:
+4. Just **after** the `common.build_rom_and_handle_failure(...)` line (i.e. before the `-- Correct the ROM's header` comment), insert this new code:
 
 	```lua
-	-- Buld DEBUG ROM
+	-- Build DEBUG ROM
 	local message, abort = common.build_rom("sonic", "s1built.debug", "-D __DEBUG__ -OLIST sonic.debug.lst", "-p=FF -z=0," .. compression .. ",Size_of_DAC_driver_guess,after", false, "https://github.com/sonicretro/s1disasm")
 	common.handle_failure(message, abort)
 
@@ -121,7 +113,7 @@ Once everything's done, congratulations, the Error Handler is installed, you're 
 	os.execute(extra_tools.convsym .. " sonic.debug.lst s1built.debug.bin -input as_lst -range 0 FFFFFF -exclude -filter \"z[A-Z].+\" -a")
 	```
 
-6. Finally, **after** the `common.fix_header("s1built.bin")` line, add this:
+5. Finally, **after** the `common.fix_header("s1built.bin")` line, add this:
 
 	```lua
 	common.fix_header("s1built.debug.bin")
@@ -141,7 +133,7 @@ index aa2307d..0cd0b37 100755
  local compression = improved_dac_driver_compression and "kosinski-optimised" or "kosinski"
  common.build_rom_and_handle_failure("sonic", "s1built", "", "-p=FF -z=0," .. compression .. ",Size_of_DAC_driver_guess,after", false, "https://github.com/sonicretro/s1disasm")
  
-+-- Buld DEBUG ROM
++-- Build DEBUG ROM
 +local message, abort = common.build_rom("sonic", "s1built.debug", "-D __DEBUG__ -OLIST sonic.debug.lst", "-p=FF -z=0," .. compression .. ",Size_of_DAC_driver_guess,after", false, "https://github.com/sonicretro/s1disasm")
 +common.handle_failure(message, abort)
 +
@@ -168,13 +160,13 @@ This will produce two builds for you: the RELEASE build (`s1built.bin`) and the 
 >
 > AS compiles code in _case-insensitive mode_ by default. This means all symbols will be converted to upper-case. If you want to preserve case, add `-U` to compile flags to enable the _case-sensitive mode_. Beware that you may need to fix a lot of labels if their casing differs!
 
-That's it! Save `build.lua` and run it (or `build.bat` on Windows as its launcher). Make sure the are no errors in the output.
+That's it! Save `build.lua` and run it (or `build.bat` on Windows as its launcher). Make sure there are no errors in the output.
 
 ## Step 5. Testing the debugger with an intentional crash (optional)
 
 Now, let's try your freshly installed debugger in action. For testing purposes, let's make it so the game shows custom exception if you press A playing as Sonic. We then extend and customize our exception a little.
 
-In `sonic.asm`, find `Sonic_Normal:`. Right below it, add the following lines as shown:
+Open `_incObj/01 Sonic.asm` and find `Sonic_Normal:`. Right below it, add the following lines as shown:
 
 ```m68k
 Sonic_Normal:
@@ -239,12 +231,12 @@ You can also use your debugger globally and call it from any exception. To demon
 ```m68k
 ; Debuggers mapped to pressing A/B/C on the exception screen
 ; Use 0 to disable button, use debugger's entry point otherwise.
-DEBUGGER__EXTENSIONS__BTN_A_DEBUGGER:	equ		Debugger_AddressRegisters	; display address register symbols
-DEBUGGER__EXTENSIONS__BTN_B_DEBUGGER:	equ		Debugger_Backtrace			; display exception backtrace
+DEBUGGER__EXTENSIONS__BTN_A_DEBUGGER:	equ		MDDBG__Debugger_AddressRegisters	; display address register symbols
+DEBUGGER__EXTENSIONS__BTN_B_DEBUGGER:	equ		MDDBG__Debugger_Backtrace			; display exception backtrace
 DEBUGGER__EXTENSIONS__BTN_C_DEBUGGER:	equ		0		; disabled
 ```
 
-Try to change the value of `DEBUGGER__EXTENSIONS__BTN_C_DEBUGGER` from `0` to `SampleDebugger`. Now pressing any the C button on any exception will call this debugger separately. Press Start to return to the main exception.
+Try to change the value of `DEBUGGER__EXTENSIONS__BTN_C_DEBUGGER` from `0` to `SampleDebugger`. Now pressing the C button on any exception will call this debugger separately. Press Start to return to the main exception.
 
 > [!NOTE]
 >

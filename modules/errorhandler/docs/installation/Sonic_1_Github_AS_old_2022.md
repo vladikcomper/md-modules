@@ -15,8 +15,6 @@ There are two main branches of this disassembly using the AS and ASM68K assemble
 >
 > The AS version of MD Debugger has slightly limited _formatted strings_ syntax. You probably won't notice this unless you're an advanced user (even so, there are workarounds), but bear in mind that MD Debugger was primarily developed for the ASM68K assembler and has better support for it.
 
-The base disassembly used for this installation is available here: https://github.com/sonicretro/s1disasm
-
 ## Step 1. Download and unpack the debugger
 
 1. Open the release page for the recent version of MD Debugger on GitHub: https://github.com/vladikcomper/md-modules/releases/tag/v.2.6-mddebugger
@@ -79,23 +77,19 @@ Once everything's done, congratulations, the Error Handler is installed, you're 
 
 1. Go back to the release page for the recent version of MD Debugger on GitHub: https://github.com/vladikcomper/md-modules/releases/tag/v.2.6-mddebugger
 
-2. Download the ConvSym utility for your platform: Windows, Linux, FreeBSD or MacOS;
+2. Download the ConvSym utility and extract its executable to the correct path in your disassembly depending on your platform:
 
-3. Extract the ConvSym executable to the correct path in your disassembly depending on your platform:
-
-	- `build_tools\Windows-x86\convsym.exe` for Windows;
+	- `build_tools\Windows-x86\convsym.exe` for Windows (64-bit);
 	- `build_tools/Linux-x86_64/convsym` for Linux (64-bit);
-	- `build_tools/BSD-x86_64/convsym` for FreeBSD;
-	- `build_tools/Mac-x86_64/convsym` for MacOS;
 
-4. Open `build.lua` and locate the following line:
+3. Open `build.lua` and locate the following line:
 
 	```lua
 	-- Assemble the ROM.
 	local assemble_result = common.assemble_file("sonic.asm", "s1built.bin", tools.as, "", tools.s1p2bin, improved_dac_driver_compression and "" or " -a", false)
 	```
 
-5. Just **after** the lines listed above, insert this new code:
+4. Just **after** the lines listed above, insert this new code:
 
 	```lua
 	if assemble_result == 'success' then
@@ -103,14 +97,14 @@ Once everything's done, congratulations, the Error Handler is installed, you're 
 	end
 	```
 
-6. Now, locate these lines in the same file:
+5. Now, locate these lines in the same file:
 
 	```lua
 	-- Correct the ROM's header with a proper checksum and end-of-ROM value.
 	common.fix_header("s1built.bin")
 	```
 
-7. Just **before** the above lines, insert this:
+6. Just **before** the above lines, insert this:
 
 	```lua
 	-- Append symbol table to the ROM.
@@ -129,7 +123,7 @@ Once everything's done, congratulations, the Error Handler is installed, you're 
 	os.execute(extra_tools.convsym .. " sonic.debug.lst s1built.debug.bin -input as_lst -exclude -filter \"z[A-Z].+\" -a")
 	```
 
-8. Finally, **after** the `common.fix_header("s1built.bin")` line, add this:
+7. Finally, **after** the `common.fix_header("s1built.bin")` line, add this:
 
 	```lua
 	common.fix_header("s1built.debug.bin")
@@ -258,8 +252,8 @@ You can also use your debugger globally and call it from any exception. To demon
 ```m68k
 ; Debuggers mapped to pressing A/B/C on the exception screen
 ; Use 0 to disable button, use debugger's entry point otherwise.
-DEBUGGER__EXTENSIONS__BTN_A_DEBUGGER:	equ		Debugger_AddressRegisters	; display address register symbols
-DEBUGGER__EXTENSIONS__BTN_B_DEBUGGER:	equ		Debugger_Backtrace			; display exception backtrace
+DEBUGGER__EXTENSIONS__BTN_A_DEBUGGER:	equ		MDDBG__Debugger_AddressRegisters	; display address register symbols
+DEBUGGER__EXTENSIONS__BTN_B_DEBUGGER:	equ		MDDBG__Debugger_Backtrace			; display exception backtrace
 DEBUGGER__EXTENSIONS__BTN_C_DEBUGGER:	equ		0		; disabled
 ```
 

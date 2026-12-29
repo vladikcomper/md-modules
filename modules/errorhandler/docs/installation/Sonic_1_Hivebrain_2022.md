@@ -79,7 +79,7 @@ Once everything's done, congratulations, the Error Handler is installed, you're 
 
 1. Go back to the release page for the recent version of MD Debugger on GitHub: https://github.com/vladikcomper/md-modules/releases/tag/v.2.6-mddebugger
 
-2. Download the ConvSym utility for Windows (or your current platform, e.g. Linux, FreeBSD, MacOS);
+2. Download the ConvSym utility for Windows;
 
 3. Extract `convsym.exe` to `bin/` directory in the disassembly.
 
