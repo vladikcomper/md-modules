@@ -3,9 +3,9 @@
 
 > [!NOTE]
 >
-> This guide assumes your project is using a newer version of Sonic 1 GitHub disassembly after June 2023. It's when it switched to Lua-based build system and it was in turn refactored.
+> This guide targets newer versions of Sonic 1 Disassembly (tested on v26.03, v26.06 and v26.08). It should also work on older versions with minor modifications (mostly around Lua script in Step 4).
 >
-> For older projects, see the [old version](Sonic_1_Github_AS_old_2022.md) of this guide.
+> If your disassembly is older than June 2023, however, see the [older 2022 version](Sonic_1_Github_AS_old_2022.md) of this guide.
 
 This guide describes a step-by-step installation process of the MD Error Handler and Debugger 2.5 and above in Sonic 1 GitHub Disassembly.
 
@@ -91,35 +91,26 @@ Once everything's done, congratulations, the Error Handler is installed, you're 
 	- `build_tools/BSD-x86_64/convsym` for FreeBSD;
 	- `build_tools/Mac-x86_64/convsym` for MacOS;
 
-4. Open `build.lua` and locate the following line:
+4. Open `build.lua` and locate the following lines at the end of the file:
 
 	```lua
-	-- Assemble the ROM.
+	-- Build the ROM.
 	local compression = improved_dac_driver_compression and "kosinski-optimised" or "kosinski"
-	local message, abort = common.build_rom("sonic", "s1built", "", "-p=FF -z=0," .. compression .. ",Size_of_DAC_driver_guess,after", false, "https://github.com/sonicretro/s1disasm")
+	common.build_rom_and_handle_failure("sonic", "s1built", "", "-p=FF -z=0," .. compression .. ",Size_of_DAC_driver_guess,after", false, "https://github.com/sonicretro/s1disasm")
 
-	if message then
-	    exit_code = false
-	end
+	-- Correct the ROM's header with a proper checksum and end-of-ROM value.
+	common.fix_header("s1built.bin")
 
-	if abort then
-	    os.exit(exit_code, true)
-	end
+	-- A successful build; we can quit now.
+	common.exit()
 	```
 
-5. Just **after** the lines listed above, insert this new code:
+5. Just **after** the `common.build_rom_and_handle_failure(...)` line (i.e. before the `-- Correct the ROM's header` comment), insert this new code:
 
 	```lua
 	-- Buld DEBUG ROM
-	message, abort = common.build_rom("sonic", "s1built.debug", "-D __DEBUG__ -OLIST sonic.debug.lst", "-p=FF -z=0," .. compression .. ",Size_of_DAC_driver_guess,after", false, "https://github.com/sonicretro/s1disasm")
-
-	if message then
-	    exit_code = false
-	end
-
-	if abort then
-	    os.exit(exit_code, true)
-	end
+	local message, abort = common.build_rom("sonic", "s1built.debug", "-D __DEBUG__ -OLIST sonic.debug.lst", "-p=FF -z=0," .. compression .. ",Size_of_DAC_driver_guess,after", false, "https://github.com/sonicretro/s1disasm")
+	common.handle_failure(message, abort)
 
 	-- Append symbol table to the ROM.
 	local extra_tools = common.find_tools("debug symbol generator", "https://github.com/vladikcomper/md-modules", "https://github.com/sonicretro/s1disasm", "convsym")
@@ -143,23 +134,16 @@ If you're having issues with insertions listed above or want to double-check, he
 
 ```diff
 diff --git a/build.lua b/build.lua
-index 1af412a..8786caa 100755
+index aa2307d..0cd0b37 100755
 --- a/build.lua
 +++ b/build.lua
-@@ -26,7 +26,27 @@ if abort then
- 	os.exit(exit_code, true)
- end
+@@ -27,8 +27,21 @@ common.convert_dpcm_files_in_directory("sound/dac/dpcm")
+ local compression = improved_dac_driver_compression and "kosinski-optimised" or "kosinski"
+ common.build_rom_and_handle_failure("sonic", "s1built", "", "-p=FF -z=0," .. compression .. ",Size_of_DAC_driver_guess,after", false, "https://github.com/sonicretro/s1disasm")
  
 +-- Buld DEBUG ROM
-+message, abort = common.build_rom("sonic", "s1built.debug", "-D __DEBUG__ -OLIST sonic.debug.lst", "-p=FF -z=0," .. compression .. ",Size_of_DAC_driver_guess,after", false, "https://github.com/sonicretro/s1disasm")
-+
-+if message then
-+	exit_code = false
-+end
-+
-+if abort then
-+	os.exit(exit_code, true)
-+end
++local message, abort = common.build_rom("sonic", "s1built.debug", "-D __DEBUG__ -OLIST sonic.debug.lst", "-p=FF -z=0," .. compression .. ",Size_of_DAC_driver_guess,after", false, "https://github.com/sonicretro/s1disasm")
++common.handle_failure(message, abort)
 +
 +-- Append symbol table to the ROM.
 +local extra_tools = common.find_tools("debug symbol generator", "https://github.com/vladikcomper/md-modules", "https://github.com/sonicretro/s1disasm", "convsym")
@@ -173,7 +157,8 @@ index 1af412a..8786caa 100755
  common.fix_header("s1built.bin")
 +common.fix_header("s1built.debug.bin")
  
- os.exit(exit_code, false)
+ -- A successful build; we can quit now.
+ common.exit()
 ```
 </details>
 
