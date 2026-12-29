@@ -135,16 +135,12 @@ Once everything's done, congratulations, the Error Handler is installed, you're 
 
 1. Go back to the release page for the recent version of MD Debugger on GitHub: https://github.com/vladikcomper/md-modules/releases/tag/v.2.6-mddebugger
 
-2. Download the ConvSym utility (`convsym-2.12.1.zip`) for your platform: Windows or Linux (FreeBSD, MacOS and others are also supported, but you need to build from the source code);
+2. Download the ConvSym utility and extract its executable to the correct path in your disassembly depending on your platform:
 
-3. Extract the ConvSym executable to the correct path in your disassembly depending on your platform:
-
-	- `build_tools\Windows-x86_64\convsym.exe` for Windows;
+	- `build_tools\Windows-x86_64\convsym.exe` for Windows (64-bit);
 	- `build_tools/Linux-x86_64/convsym` for Linux (64-bit);
-	- `build_tools/BSD-x86_64/convsym` for FreeBSD;
-	- `build_tools/Mac-x86_64/convsym` for MacOS;
 
-4. To properly append debug symbols, you need to disable automatic ROM padding first.
+3. To properly append debug symbols, you need to disable automatic ROM padding first.
 
 	Open `s2.asm` and search for `padToPowerOfTwo =`. You should see the following fragment:
 
@@ -157,7 +153,7 @@ Once everything's done, congratulations, the Error Handler is installed, you're 
 
 	Change `padToPowerOfTwo = 1` to `padToPowerOfTwo = 0`.
 
-5. Open `build.lua` and locate the following lines:
+4. Open `build.lua` and locate the following lines:
 
 	```lua
 	message_abort_wrapper(common.build_rom("s2", "s2built", "", "-p=0 -z=0," .. (improved_sound_driver_compression and "saxman-optimised" or "saxman-bugged") .. ",Size_of_Snd_driver_guess,after", true, repository))
@@ -226,7 +222,7 @@ Once everything's done, congratulations, the Error Handler is installed, you're 
 
 	We basically wrapped it into `local function ... end` block and replaced `"s2built.bin"` with `rompath` parameter. We also moved `common.build_rom` call below it and call our new `fixZ80CompSize` function specifying our ROM name dynamically.
 
-6. Finally, just **after** the code you modified above, add extra calls to build and fix a DEBUG ROM:
+5. Finally, just **after** the code you modified above, add extra calls to build and fix a DEBUG ROM:
 
 	```lua
 	-- Create DEBUG build
@@ -234,7 +230,7 @@ Once everything's done, congratulations, the Error Handler is installed, you're 
 	fixZ80CompSize("s2built.debug.bin")
 	```
 
-7. Now, find `os.remove("s2.h")` line just below and right **after** it, insert this fragment:
+6. Now, find `os.remove("s2.h")` line just below and right **after** it, insert this fragment:
 
 	```lua
 	-- Append debug symbols to ROMs using ConvSym
@@ -247,7 +243,7 @@ Once everything's done, congratulations, the Error Handler is installed, you're 
 	os.execute(extra_tools.convsym .. " s2.debug.lst s2built.debug.bin -input as_lst -exclude -filter \"z[A-Z].+\" -range 0 FFFFFF -a")
 	```
 
-8. Finally, another few lines below you'll find `common.fix_header("s2built.bin")`. Right **after** it, also add this:
+7. Finally, another few lines below you'll find `common.fix_header("s2built.bin")`. Right **after** it, also add this:
 
 	```lua
 	common.fix_header("s2built.debug.bin")
