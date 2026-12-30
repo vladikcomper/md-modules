@@ -3,19 +3,20 @@ name: CBundle
 on:
   push:
     branches: [ "master" ]
-    paths: [ "utils/core/**", "utils/core-py/**", "utils/cbundle/**" ]
+    paths: [ "utils/lib/**", "utils/lib-py/**", "utils/cbundle/**" ]
   pull_request:
     branches: [ "master" ]
-    paths: [ "utils/core/**", "utils/core-py/**", "utils/cbundle/**" ]
+    paths: [ "utils/lib/**", "utils/lib-py/**", "utils/cbundle/**" ]
 
 jobs:
   test:
     runs-on: ubuntu-26.04
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
     - name: Build
-      run: cd utils/cbundle && make
+      run: |
+        cmake -S utils/cbundle -B build/cbundle -G Ninja
+        cmake --build build/cbundle
     - name: Test
-      run: cd utils/cbundle && make test
- 
+      run: cd utils/cbundle/tests && ./test.py

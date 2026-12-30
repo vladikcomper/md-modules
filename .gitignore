@@ -1,0 +1,5 @@
+# Build directories and Ninja artifacts
+build/
+.ninja_deps
+.ninja_log
+/thirdparty/*/

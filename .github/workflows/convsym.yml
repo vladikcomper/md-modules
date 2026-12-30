@@ -3,19 +3,22 @@ name: ConvSym
 on:
   push:
     branches: [ "master" ]
-    paths: [ "utils/core/**", "utils/core-py/**", "utils/convsym/**" ]
+    paths: [ "utils/lib/**", "utils/lib-py/**", "utils/convsym/**", "thirdparty/**" ]
   pull_request:
     branches: [ "master" ]
-    paths: [ "utils/core/**", "utils/core-py/**", "utils/convsym/**" ]
+    paths: [ "utils/lib/**", "utils/lib-py/**", "utils/convsym/**", "thirdparty/**" ]
 
 jobs:
   test:
     runs-on: ubuntu-26.04
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
+    - name: Download third-party dependencies
+      run: python3 thirdparty/download.py
     - name: Build
-      run: cd utils/convsym && make
+      run: |
+        cmake -S utils/convsym -B build/convsym -G Ninja
+        cmake --build build/convsym
     - name: Test
-      run: cd utils/convsym && make test
- 
+      run: cd utils/convsym/tests && ./test.py
