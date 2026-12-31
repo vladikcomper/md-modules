@@ -1,3 +1,8 @@
+;@cbundle
+;@asm68k
+;@as
+;@as-no-u
+;@flags asm68k /o l+
 #include cbundle_disclaimer
 
 ; ===============================================================

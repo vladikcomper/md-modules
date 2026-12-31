@@ -1,0 +1,6 @@
+{
+	"pcre2": {
+		"url": "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.50/pcre2-10.50.zip",
+		"sha256": "01d18a10d51559709ba14d2a295c87aa51092b35bfa2be797f038aa545718815"
+	}
+}
