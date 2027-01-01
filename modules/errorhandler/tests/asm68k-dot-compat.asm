@@ -1,7 +1,3 @@
-;@asm68k __DEBUG__
-;@link ../../../build/modules/errorhandler/asm68k-linkable/Debugger.obj
-;@flags asm68k /o v+
-;@flags convsym -inopt '/localSign=.'
 
 ; ===============================================================
 ; ---------------------------------------------------------------

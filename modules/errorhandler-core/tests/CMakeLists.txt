@@ -1,42 +1,31 @@
-
 set(out ${SM_MODULES_BUILD_DIR}/errorhandler-core/tests)
-set(asflags_v "/q;/k;/m;/o;c+,ws+,op+,os+,ow+,oz+,oaq+,osq+,omq+,ae-,v+")
 set(tdir ${CMAKE_CURRENT_SOURCE_DIR})
 
-add_asm68k_chain(NAME FormatString SRC FormatString.asm OUT ${out}
-	TESTS ${tdir} FLAGS ${asflags_v} NO_CONVSYM
-	POST
-		COMMAND ${CMAKE_COMMAND} -E chdir ${tdir}
-			$<TARGET_FILE:convsym> FormatString_DummySymbols.log
-			../../../build/modules/errorhandler-core/tests/FormatString.gen
-			-a -range 0 FFFFFF -input log -output deb2
-		COMMAND ${CMAKE_COMMAND} -E chdir ${tdir}
-			$<TARGET_FILE:convsym> ../../../build/modules/errorhandler-core/tests/FormatString.sym
-			../../../build/modules/errorhandler-core/tests/FormatString.gen -a -ref 200
-	DEPS ${tdir}/FormatString.asm ${tdir}/FormatString_DummySymbols.log)
-add_custom_target(test-errorhandler-core-formatstring DEPENDS ${out}/FormatString.gen)
-add_test(NAME errorhandler-core/formatstring
-	COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target test-errorhandler-core-formatstring)
+# FormatString
+add_asm68k(NAME FormatString SRC FormatString.asm OUT ${out} WORKDIR ${tdir} FLAGS ${SM_ASM68K_FLAGS} /o v+ DEPS ${tdir}/FormatString_DummySymbols.log)
+add_convsym(INPUT ${tdir}/FormatString_DummySymbols.log BASE ${out}/FormatString.bin OUTPUT ${out}/FormatString.dummy.gen ARGS -a -range 0 FFFFFF -input log -output deb2)
+add_convsym(INPUT ${out}/FormatString.sym BASE ${out}/FormatString.dummy.gen OUTPUT ${out}/FormatString.gen ARGS -a -ref 200)
+add_rom_test(NAME errorhandler-core/formatstring OUTPUTS ${out}/FormatString.gen)
 
-# Run from the module dir; the source is tests/<name>.asm there.
-foreach(t IN ITEMS FullException GuessCaller)
-	if(t STREQUAL "GuessCaller")
-		set(cs -a -ref 200)
-	else()
-		set(cs -a)
-	endif()
-	add_asm68k_chain(NAME ${t} SRC tests/${t}.asm OUT ${out}
-		TESTS ${tdir}/../ FLAGS ${asflags_v} EXEC_REL ../exec NO_CONVSYM
-		POST
-			COMMAND ${CMAKE_COMMAND} -E chdir ${tdir}/..
-				$<TARGET_FILE:convsym> ../../build/modules/errorhandler-core/tests/${t}.sym
-				../../build/modules/errorhandler-core/tests/${t}.gen ${cs}
-		DEPS ${tdir}/${t}.asm)
-endforeach()
+# FullException / GuessCaller include "..\Main.asm", whose nested includes
+# assume the module/ folder layout. Stage a tests dir with that layout.
+get_filename_component(module_dir ${tdir}/.. ABSOLUTE)
+get_filename_component(modules_dir ${tdir}/../.. ABSOLUTE)
+set(stage ${CMAKE_CURRENT_BINARY_DIR}/stage)
+file(MAKE_DIRECTORY ${stage}/tests)
+file(CREATE_LINK ${module_dir}/Main.asm ${stage}/Main.asm SYMBOLIC)
+file(CREATE_LINK ${module_dir} ${stage}/errorhandler-core SYMBOLIC)
+file(CREATE_LINK ${modules_dir}/core ${stage}/core SYMBOLIC)
+file(CREATE_LINK ${tdir}/FullException.asm ${stage}/tests/FullException.asm SYMBOLIC)
+file(CREATE_LINK ${tdir}/GuessCaller.asm ${stage}/tests/GuessCaller.asm SYMBOLIC)
+file(CREATE_LINK ${CMAKE_BINARY_DIR} ${CMAKE_CURRENT_BINARY_DIR}/../build SYMBOLIC)
 
-add_custom_target(test-errorhandler-core-fullexception DEPENDS ${out}/FullException.gen)
-add_test(NAME errorhandler-core/fullexception
-	COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target test-errorhandler-core-fullexception)
-add_custom_target(test-errorhandler-core-guesscaller DEPENDS ${out}/GuessCaller.gen)
-add_test(NAME errorhandler-core/guesscaller
-	COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target test-errorhandler-core-guesscaller)
+# FullException
+add_asm68k(NAME FullException SRC FullException.asm OUT ${out} WORKDIR ${stage}/tests FLAGS ${SM_ASM68K_FLAGS} /o v+)
+add_convsym(INPUT ${out}/FullException.sym BASE ${out}/FullException.bin OUTPUT ${out}/FullException.gen ARGS -a)
+add_rom_test(NAME errorhandler-core/fullexception OUTPUTS ${out}/FullException.gen)
+
+# GuessCaller
+add_asm68k(NAME GuessCaller SRC GuessCaller.asm OUT ${out} WORKDIR ${stage}/tests FLAGS ${SM_ASM68K_FLAGS} /o v+)
+add_convsym(INPUT ${out}/GuessCaller.sym BASE ${out}/GuessCaller.bin OUTPUT ${out}/GuessCaller.gen ARGS -a -ref 200)
+add_rom_test(NAME errorhandler-core/guesscaller OUTPUTS ${out}/GuessCaller.gen)

@@ -1,7 +1,3 @@
-;@cbundle
-;@asm68k
-;@as
-#include cbundle_disclaimer
 
 ; ===============================================================
 ; ---------------------------------------------------------------
@@ -24,17 +20,17 @@
 
 __DEBUG__:	equ	1	; turn on assertions
 
-#ifdef ASM68K
-	opt	l+		; use "." for local labels
-#endif
+	if __ASM68K__
+		opt	l+		; use "." for local labels
+	endif
 
 	include	"..\..\..\build\modules\mdshell\headless\MDShell.asm"
 
-#ifdef ASM68K
-	include	"..\..\..\build\modules\errorhandler\asm68k-debug\Debugger.asm"
-#else
-	include	"..\..\..\build\modules\errorhandler\as\Debugger.asm"
-#endif
+	if __ASM68K__
+		include	"..\..\..\build\modules\errorhandler\asm68k-debug\Debugger.asm"
+	else
+		include	"..\..\..\build\modules\errorhandler\as\Debugger.asm"
+	endif
 
 
 ; --------------------------------------------------------------
@@ -64,12 +60,12 @@ Test_BasicFlags:
 ; --------------------------------------------------------------
 Test_ExtendedFlags:
 	; Using "setx" and "setw" flags with test output ...
-#ifdef ASM68K
+	if __ASM68K__
 	Console.Write "%<setx,1,setw,20>"
-#else
-##	; AS assembler implementation has limitations on formatting capabilities
+	else
+	; AS assembler implementation has limitations on formatting capabilities
 	Console.Write "%<setx>%<1>%<setw>%<20>"
-#endif
+	endif
 	Console.Write "Testing paragraph fill with 'setx' and 'setw' flags...%<pal0>"
 
 	; Using "Console_SetXY" and "Console_SetWidth" ...
@@ -82,12 +78,12 @@ Test_ExtendedFlags:
 	Console.Write "%<pal3>Paragraph fill test with %<pal2>direct API%<pal3> calls...%<pal0>"
 	movem.l	(sp)+, d0-d1
 
-#ifdef ASM68K
+	if __ASM68K__
 	Console.Write "%<endl,setx,0,setw,40>"
-#else
-##	; AS assembler implementation has limitations on formatting capabilities
+	else
+	; AS assembler implementation has limitations on formatting capabilities
 	Console.Write "%<endl>%<setx>%<0>%<setw>%<40>"
-#endif
+	endif
 
 	jsr		CheckRegisterIntergity
 
@@ -147,15 +143,15 @@ Test_MiscCommands:
 Test_BufferFlushInbetweenControlSequence:
 	; Make sure buffer flushes don't split control sequence in two
 	Console.SetXY #1, #25
-#ifdef ASM68K
+	if __ASM68K__
 	; Adding a dummy agrument (%<.b #$FA>) to make sure "Console_Write_Formatted" is used.
 	; Since MD Debugger 2.6, any strings without arguments is optimized to use
 	; "Console_Write" directly instead.
 	Console.Write "FLUSH %<.b #$FA>ILED!-%<setx,1>FLUSH SUCCESS!-"
-#else
-##	; AS assembler implementation has limitations on formatting capabilities
+	else
+	; AS assembler implementation has limitations on formatting capabilities
 	Console.Write "FLUSH %<.b #$FA>ILED!-%<setx>%<1>FLUSH SUCCESS!-"
-#endif
+	endif
 
 ; --------------------------------------------------------------
 Test_Assertions:
@@ -201,14 +197,14 @@ CheckRegisterIntergity:
 	lea		RegisterNames-RegisterData(a1), a2
 	lea		$3C(sp), a3
 
-#ifdef ASM68K
-	Console.Write "%<endl,pal1>@%<.l (a3) sym|split>: %<endl,pal0> Register %<pal1>%<.l a2 hex>%<pal0> corrupted!%<endl> Got %<pal2>%<.l (a0)>%<pal0>, expected %<pal2>%<.l (a1)>%<pal0,endl>"
-#else
-##	; AS assembler implementation has limitations on formatting capabilities
-##	; Moreover, AS is incapable of parsing stings that include more than 160 characters
-	Console.Write "%<endl>%<pal1>@%<.l (a3) sym|split>: %<endl>%<pal0> Register %<pal1>%<.l a2 hex>%<pal0> corrupted!"
-	Console.Write "%<endl> Got %<pal2>%<.l (a0)>%<pal0>, expected %<pal2>%<.l (a1)>%<pal0>%<endl>"
-#endif
+	if __ASM68K__
+		Console.Write "%<endl,pal1>@%<.l (a3) sym|split>: %<endl,pal0> Register %<pal1>%<.l a2 hex>%<pal0> corrupted!%<endl> Got %<pal2>%<.l (a0)>%<pal0>, expected %<pal2>%<.l (a1)>%<pal0,endl>"
+	else
+		; AS assembler implementation has limitations on formatting capabilities
+		; Moreover, AS is incapable of parsing stings that include more than 160 characters
+		Console.Write "%<endl>%<pal1>@%<.l (a3) sym|split>: %<endl>%<pal0> Register %<pal1>%<.l a2 hex>%<pal0> corrupted!"
+		Console.Write "%<endl> Got %<pal2>%<.l (a0)>%<pal0>, expected %<pal2>%<.l (a1)>%<pal0>%<endl>"
+	endif
 	bra	*
 
 ; --------------------------------------------------------------
@@ -225,9 +221,9 @@ RegisterNames:
 	
 ; --------------------------------------------------------------
 
-#ifdef ASM68K
-	include	"..\..\..\build\modules\errorhandler\asm68k-debug\ErrorHandler.asm"
-#else
-	include	"..\..\..\build\modules\errorhandler\as\ErrorHandler.asm"
-#endif
+	if __ASM68K__
+		include	"..\..\..\build\modules\errorhandler\asm68k-debug\ErrorHandler.asm"
+	else
+		include	"..\..\..\build\modules\errorhandler\as\ErrorHandler.asm"
+	endif
 

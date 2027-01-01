@@ -14,7 +14,7 @@ add_subdirectory(utils/convsym utils-build/convsym)
 add_subdirectory(utils/cbundle utils-build/cbundle)
 
 # Modules (MD Debugger, MD Shell)
-include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/SmTools.cmake)
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/SmBuild.cmake)
 add_subdirectory(modules/mdshell-core modules-build/mdshell-core)
 add_subdirectory(modules/errorhandler-core modules-build/errorhandler-core)
 add_subdirectory(modules/mdshell modules-build/mdshell)
@@ -35,7 +35,6 @@ add_custom_target(run-cbundle-tests
 add_test(NAME cbundle-tests
 	COMMAND ${CMAKE_COMMAND} --build ${CMAKE_BINARY_DIR} --target run-cbundle-tests)
 
-include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/SmTests.cmake)
 add_subdirectory(modules/errorhandler/tests modules-build/errorhandler/tests)
 add_subdirectory(modules/errorhandler-core/tests modules-build/errorhandler-core/tests)
 add_subdirectory(modules/mdshell/tests modules-build/mdshell/tests)

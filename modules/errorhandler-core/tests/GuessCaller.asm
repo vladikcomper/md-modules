@@ -7,7 +7,7 @@
 ; Guess caller testing module
 ; ---------------------------------------------------------------
 
-	include "..\..\build\modules\mdshell\asm68k\MDShell.asm"
+	include "..\..\..\build\modules\mdshell\asm68k\MDShell.asm"
 
 ; ---------------------------------------------------------------
 
@@ -138,4 +138,4 @@ GuessCallerTests:
 ; Disable "__global" macro to avoid naming conflicts with MDShell
 __NOGLOBALS__:	equ 1
 
-	include	"Main.asm"
+	include	"..\Main.asm"

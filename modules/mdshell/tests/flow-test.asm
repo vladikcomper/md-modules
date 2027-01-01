@@ -1,9 +1,3 @@
-;@cbundle
-;@asm68k
-;@as
-;@as-no-u
-;@flags asm68k /o l+
-#include cbundle_disclaimer
 
 ; ===============================================================
 ; ---------------------------------------------------------------
@@ -24,11 +18,11 @@
 ;	certain calls due to AS limitations.
 ; ---------------------------------------------------------------
 
-#ifdef ASM68K
+	if __ASM68K__
 	include	"..\..\..\build\modules\mdshell\asm68k\MDShell.asm"
-#else
+	else
 	include "..\..\..\build\modules\mdshell\as\MDShell.asm"
-#endif
+	endif
 
 ; --------------------------------------------------------------
 
@@ -58,19 +52,19 @@ Test_BasicFlags:
 ; --------------------------------------------------------------
 Test_ExtendedFlags:
 	; Using "setx" and "setw" flags with test output ...
-#ifdef ASM68K
+	if __ASM68K__
 	Console.Write "%<setx,1,setw,20>"
-#else
-##	; AS assembler implementation has limitations on formatting capabilities
+	else
+	; AS assembler implementation has limitations on formatting capabilities
 	Console.Write "%<setx>%<1>%<setw>%<20>"
-#endif
+	endif
 	Console.Write "Testing paragraph fill with 'setx' and 'setw' flags...%<pal0>"
-#ifdef ASM68K
+	if __ASM68K__
 	Console.Write "%<endl,setx,0,setw,40>"
-#else
-##	; AS assembler implementation has limitations on formatting capabilities
+	else
+	; AS assembler implementation has limitations on formatting capabilities
 	Console.Write "%<endl>%<setx>%<0>%<setw>%<40>"
-#endif
+	endif
 	jsr		CheckRegisterIntergity
 
 ; --------------------------------------------------------------
@@ -143,14 +137,14 @@ CheckRegisterIntergity:
 	lea		RegisterNames-RegisterData(a1), a2
 	lea		$3C(sp), a3
 
-#ifdef ASM68K
+	if __ASM68K__
 	Console.Write "%<endl,pal1>@%<.l (a3) sym|split>: %<endl,pal0> Register %<pal1>%<.l a2 hex>%<pal0> corrupted!%<endl> Got %<pal2>%<.l (a0)>%<pal0>, expected %<pal2>%<.l (a1)>%<pal0,endl>"
-#else
-##	; AS assembler implementation has limitations on formatting capabilities
-##	; Moreover, AS is incapable of parsing stings that include more than 160 characters
+	else
+	; AS assembler implementation has limitations on formatting capabilities
+	; Moreover, AS is incapable of parsing stings that include more than 160 characters
 	Console.Write "%<endl>%<pal1>@%<.l (a3) sym|split>: %<endl>%<pal0> Register %<pal1>%<.l a2 hex>%<pal0> corrupted!"
 	Console.Write "%<endl> Got %<pal2>%<.l (a0)>%<pal0>, expected %<pal2>%<.l (a1)>%<pal0>%<endl>"
-#endif
+	endif
 	bra	*
 
 ; --------------------------------------------------------------

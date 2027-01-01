@@ -27,7 +27,7 @@ foreach(v IN LISTS variants)
 		list(APPEND coreabs ${core}/${c})
 	endforeach()
 	foreach(f Debugger.asm ErrorHandler.asm)
-		add_cbundle_step(MODULE_DIR ${mod} INPUT ${f} OUTPUT ${out}/${v}/${f}
+		add_cbundle(MODULE_DIR ${mod} INPUT ${f} OUTPUT ${out}/${v}/${f}
 			DEFS ${defs_${v}}
 			DEPS ${srcs} ${coreabs})
 		list(APPEND asm_outputs ${out}/${v}/${f})
@@ -35,13 +35,13 @@ foreach(v IN LISTS variants)
 endforeach()
 
 # asm68k-linkable: Debugger bundle + core linkable obj copy
-add_cbundle_step(MODULE_DIR ${mod} INPUT Debugger.asm OUTPUT ${out}/asm68k-linkable/Debugger.asm
+add_cbundle(MODULE_DIR ${mod} INPUT Debugger.asm OUTPUT ${out}/asm68k-linkable/Debugger.asm
 	DEFS ${defs_asm68k} LINKABLE LINKABLE-WITH-DATA-SECTION
 	OBJ_IN ${core}/ErrorHandler.Linkable.obj OBJ_OUT ${out}/asm68k-linkable/Debugger.obj
 	DEPS ${srcs} ${core}/ErrorHandler.Linkable.obj ${core}/ErrorHandler.Linkable.Refs.asm)
 
 # gas: GAS-flavoured single-file output (note: -def-less, .s extension)
-add_cbundle_step(MODULE_DIR ${mod} INPUT ErrorHandler-GAS.asm OUTPUT ${out}/gas/ErrorHandler.s
+add_cbundle(MODULE_DIR ${mod} INPUT ErrorHandler-GAS.asm OUTPUT ${out}/gas/ErrorHandler.s
 	DEPS ${srcs} ${core}/ErrorHandler.GAS.Blob.asm ${core}/ErrorHandler.GAS.Globals.asm ${core}/ErrorHandler.GAS.Refs.asm)
 
 add_custom_target(errorhandler ALL DEPENDS
