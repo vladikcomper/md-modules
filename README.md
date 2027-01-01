@@ -15,15 +15,15 @@ This repository includes modules for Mega-Drive projects (`modules/` directory) 
 
 * [ConvSym](utils/convsym) _(C++23)_ - a symbol extraction and conversion utility;
 * [CBundle](utils/cbundle) _(C++23)_ - a custom pre-processor used to build debugger's bundles from the shared "cross-assembler" source files;
-* [BlobToAsm](utils/blobtoasm) _(Python 3.8+)_ - a utility to render binary files in M68K assembly with additional tricks (e.g. offset-based expression injection);
+* [BlobToAsm](utils/blobtoasm) _(Python 3.14+)_ - a utility to render binary files in M68K assembly with additional tricks (e.g. offset-based expression injection);
 
 ## Building from source code
 
-This repository aims to be cross-platform, designed with Linux, Windows, MacOS (and other BSD systems) in mind. It makes extensive use of GNU-flavored Makefiles for both \*nix and Windows systems (see `Makefile` for \*nix and `Makefile.win` for Windows). Please read notes below to make sure you have all the prerequisites and your platform is fully supported.
+This repository aims to be cross-platform, designed with Linux, Windows, FreeBSD in mind. The build uses CMake + Ninja on every platform.
 
 ### Dependencies
 
-- *GNU Make* is required to build pretty much everything.
+- *CMake* 3.20+ and *Ninja* are required to build pretty much everything.
 
 - **Utilities** require a *GCC* or *Clang* compiler with C++23 support and *Python 3.8* or newer.
 
@@ -42,16 +42,21 @@ Please install WSL2 with Ubuntu (see [How to install Linux on Windows with WSL](
 Make sure you have the necessary dependencies using your package manager (this following example uses `apt` under Debian/Ubuntu):
 
 ```sh
-apt install g++ make python3 wine
+apt install g++ cmake ninja-build python3 wine
 ```
 
-To build everything, use one of the following commands:
+To build everything:
 
 ```sh
-make
-# or separately:
-make utils
-make modules
+python3 thirdparty/download.py   # fetch third-party deps (e.g. PCRE2)
+cmake -S . -B build -G Ninja
+ninja -C build
+```
+
+Additionally, to run tests and build test ROMs:
+
+```sh
+ninja -C build test
 ```
 
 ### FreeBSD
@@ -59,7 +64,7 @@ make modules
 Make sure you have the necessary dependencies:
 
 ```sh
-pkg install gmake python3 wine
+pkg install cmake ninja python3 wine
 ```
 
 > [!NOTE]\
@@ -71,32 +76,5 @@ pkg install gmake python3 wine
 > 
 > Consult your distribution's manuals for more information.
 
-Please note that you specifically need to use GNU-Make instead of BSD-flavoured Make everywhere:
-
-```sh
-gmake
-# or separately:
-gmake utils
-gmake modules
-```
-
-### MacOS
-
-> [!WARNING]\
-> Since MacOS Catalina 10.15, 32-bit software is no longer supported. You may not be able to build *Modules* which require 32-bit Wine. The only proper workaround (at the time of writing) is to use a VM.
-
-Make sure you have Wine:
-
-```sh
-brew tap homebrew/cask-versions
-brew install --cask --no-quarantine wine-stable
-```
-
-To build everything, use one of the following commands:
-
-```sh
-make
-# or separately:
-make utils
-make modules
-```
+To build and test, use the same commands as on Linux (including the one-time
+`python3 thirdparty/download.py` step).

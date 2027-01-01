@@ -1,4 +1,3 @@
-#include cbundle_disclaimer
 
 ; ===============================================================
 ; ---------------------------------------------------------------
@@ -12,13 +11,13 @@ __DEBUG__:		equ	1		; enable KDebug
 
 	include	"..\..\..\build\modules\mdshell\headless\MDShell.asm"
 
-#ifdef ASM68K
+	if __ASM68K__
 	opt		l+			; use "." for local labels for AS compatibility
 
 	include	"..\..\..\build\modules\errorhandler\asm68k-debug\Debugger.asm"
-#else
+	else
 	include	"..\..\..\build\modules\errorhandler\as\Debugger.asm"
-#endif
+	endif
 
 ; --------------------------------------------------------------
 
@@ -122,14 +121,14 @@ CheckRegisterIntergity:
 	lea		RegisterNames-RegisterData(a1), a2
 	lea		$3C(sp), a3
 
-#ifdef ASM68K
+	if __ASM68K__
 	Console.Write "%<endl,pal1>@%<.l (a3) sym|split>: %<endl,pal0> Register %<pal1>%<.l a2 str>%<pal0> corrupted!%<endl> Got %<pal2>%<.l (a0)>%<pal0>, expected %<pal2>%<.l (a1)>%<pal0,endl>"
-#else
-##	; AS assembler implementation has limitations on formatting capabilities
-##	; Moreover, AS is incapable of parsing stings that include more than 160 characters
+	else
+	; AS assembler implementation has limitations on formatting capabilities
+	; Moreover, AS is incapable of parsing stings that include more than 160 characters
 	Console.Write "%<endl>%<pal1>@%<.l (a3) sym|split>: %<endl>%<pal0> Register %<pal1>%<.l a2 str>%<pal0> corrupted!"
 	Console.Write "%<endl> Got %<pal2>%<.l (a0)>%<pal0>, expected %<pal2>%<.l (a1)>%<pal0>%<endl>"
-#endif
+	endif
 	bra	*
 
 ; --------------------------------------------------------------
@@ -146,9 +145,9 @@ RegisterNames:
 
 ; --------------------------------------------------------------
 
-#ifdef ASM68K
+	if __ASM68K__
 	include	"..\..\..\build\modules\errorhandler\asm68k-debug\ErrorHandler.asm"
-#else
+	else
 	include	"..\..\..\build\modules\errorhandler\as\ErrorHandler.asm"
-#endif
+	endif
 
