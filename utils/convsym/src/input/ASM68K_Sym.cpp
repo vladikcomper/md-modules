@@ -21,7 +21,7 @@
 
 struct Input__ASM68K_Sym : public InputWrapper {
 
-	Input__ASM68K_Sym(): InputWrapper(std::ios::in) {}
+	Input__ASM68K_Sym(): InputWrapper(std::ios::in | std::ios::binary) {}
 	~Input__ASM68K_Sym() {}
 
 	/** Supported options:
